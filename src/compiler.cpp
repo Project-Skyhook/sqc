@@ -18,7 +18,7 @@ namespace sqc
         {
             static const std::unordered_set<std::string> kBuiltins = {
                 "void", "int", "float", "bool", "string", "vector", "asset",
-                "entity", "var", "table", "array", "Obfuscate", "structdef",
+                "entity", "var", "table", "array", "structdef",
                 "functionref", "thread", "userdata"
             };
             return kBuiltins.count(s) > 0;
@@ -1598,6 +1598,18 @@ namespace sqc
                     return TypeRef::Simple("float");
             }
 
+            // 2b. Built-in delegate method validation for array & string (exact r5apex.exe tables)
+            if (isCall && (bResolved.base == "array" || bResolved.base == "string"))
+            {
+                auto bit = m_api.builtinMethods.find(bResolved.base);
+                if (bit != m_api.builtinMethods.end() && bit->second.count(mname) == 0 && !unit.isUntyped)
+                {
+                    emitDiag(Severity::Error, "SQ205", memberTok,
+                        "Built-in type '" + bResolved.base + "' has no method '" + mname + "'");
+                }
+                return TypeRef::Var();
+            }
+
             // 3. Known script struct field check (including `file.*`!)
             if (const StructInfo* si = FindStruct(unit, bResolved.base))
             {
@@ -2942,6 +2954,10 @@ namespace sqc
         std::string mainRson = vscriptsRoot + "/scripts.rson";
 
         std::vector<std::string> scriptList;
+        // r5apex.exe CSquirrelVM::Init always compiles init.nut before scripts.rson
+        // (defines global function printl and core engine structs like TraceResults, Party, etc.)
+        if (fs::exists(vscriptsRoot + "/init.nut"))
+            scriptList.push_back("init.nut");
         ParseRsonScriptList(mainRson, env, scriptList, diagnostics);
 
         if (m_vm != VMKind::UI)

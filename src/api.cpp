@@ -696,111 +696,152 @@ namespace sqc
             }
         };
 
-        // Squirrel stdlib math & string & base functions (not in RegisterFunctionGuts)
-        addStdFunc("abs", "int", "int x", 1, 1);
-        addStdFunc("fabs", "float", "float x", 1, 1);
+        // 1. Exact r5apex.exe mathlib table (0x14172d360)
         addStdFunc("sqrt", "float", "float x", 1, 1);
         addStdFunc("sin", "float", "float x", 1, 1);
+        addStdFunc("deg_sin", "float", "float deg", 1, 1);
         addStdFunc("cos", "float", "float x", 1, 1);
-        addStdFunc("tan", "float", "float x", 1, 1);
+        addStdFunc("deg_cos", "float", "float deg", 1, 1);
         addStdFunc("asin", "float", "float x", 1, 1);
         addStdFunc("acos", "float", "float x", 1, 1);
-        addStdFunc("atan", "float", "float x", 1, 1);
-        addStdFunc("atan2", "float", "float y, float x", 2, 2);
-        addStdFunc("floor", "float", "float x", 1, 1);
-        addStdFunc("ceil", "float", "float x", 1, 1);
-        addStdFunc("pow", "float", "float x, float y", 2, 2);
-        addStdFunc("exp", "float", "float x", 1, 1);
         addStdFunc("log", "float", "float x", 1, 1);
         addStdFunc("log10", "float", "float x", 1, 1);
-        addStdFunc("rand", "int", "", 0, 0);
+        addStdFunc("tan", "float", "float x", 1, 1);
+        addStdFunc("atan", "float", "float x", 1, 1);
+        addStdFunc("atan2", "float", "float y, float x", 2, 2);
+        addStdFunc("pow", "float", "float x, float y", 2, 2);
+        addStdFunc("floor", "float", "float x", 1, 1);
+        addStdFunc("ceil", "float", "float x", 1, 1);
+        addStdFunc("exp", "float", "float x", 1, 1);
         addStdFunc("srand", "void", "int seed", 1, 1);
+        addStdFunc("rand", "int", "", 0, 0);
+        addStdFunc("fabs", "float", "float x", 1, 1);
+        addStdFunc("abs", "int", "int x", 1, 1);
         addStdFunc("min", "float", "float a, float b", 2, 2);
         addStdFunc("max", "float", "float a, float b", 2, 2);
+        addStdFunc("mod", "float", "float a, float b", 2, 2);
         addStdFunc("minint", "int", "int a, int b", 2, 2);
         addStdFunc("maxint", "int", "int a, int b", 2, 2);
         addStdFunc("modint", "int", "int a, int b", 2, 2);
-        addStdFunc("clamp", "float", "float val, float lo, float hi", 3, 3);
+        addStdFunc("fsel", "float", "float cmp, float a, float b", 3, 3);
+        addStdFunc("signum", "float", "float x", 1, 1);
+
+        // 2. Exact r5apex.exe stringlib table (0x14172d910 + split + regexp)
         addStdFunc("format", "string", "string fmt, ...", 1, INT_MAX, true);
         addStdFunc("strip", "string", "string s", 1, 1);
         addStdFunc("lstrip", "string", "string s", 1, 1);
         addStdFunc("rstrip", "string", "string s", 1, 1);
         addStdFunc("split", "array<string>", "string s, string sep", 2, 2);
         addStdFunc("regexp", "var", "string pattern", 1, 1);
+
+        // 3. Exact r5apex.exe thread/signal table (0x14172cf70..0x14172d218)
+        addStdFunc("SpinOff", "void", "var fn", 1, 1);
+        addStdFunc("SpinOffDelayed", "void", "float delay, var fn", 2, 2);
+        addStdFunc("SpinOffAndWaitFor", "void", "var fn", 1, 1);
+        addStdFunc("SpinOffAndWaitForSolo", "void", "var fn", 1, 1);
+        addStdFunc("Wait", "void", "float time", 1, 1);
+        addStdFunc("WaitEndFrame", "void", "", 0, 0);
+        addStdFunc("RegisterSignal", "void", "string sig", 1, 1);
+        addStdFunc("IsValidSignal", "bool", "string sig", 1, 1);
+        addStdFunc("Signal", "void", "var ent, string sig, ...", 2, INT_MAX, true);
+        addStdFunc("WaitSignal", "table", "var ent, string sig, ...", 2, INT_MAX, true);
+        addStdFunc("WaitSignalOnDeadEnt", "void", "var ent, string sig, ...", 2, INT_MAX, true);
+        addStdFunc("WaitSignalTimeout", "table", "var ent, float timeout, string sig, ...", 3, INT_MAX, true);
+        addStdFunc("EndSignal", "void", "var ent, string sig, ...", 2, INT_MAX, true);
+        addStdFunc("OnThreadEnd", "void", "var fn", 1, 1);
+
+        // 4. Exact r5apex.exe compiler intrinsics (0x141088610)
         addStdFunc("Assert", "void", "var cond, ...", 1, INT_MAX, true);
-        addStdFunc("assert", "void", "var cond, ...", 1, INT_MAX, true);
         addStdFunc("Vector", "vector", "float x = 0, float y = 0, float z = 0", 0, 3);
-        addStdFunc("print", "void", "...", 0, INT_MAX, true);
-        addStdFunc("printf", "void", "string fmt, ...", 1, INT_MAX, true);
-        addStdFunc("printl", "void", "...", 0, INT_MAX, true);
-        addStdFunc("printt", "void", "...", 0, INT_MAX, true);
-        addStdFunc("Warning", "void", "...", 0, INT_MAX, true);
-        addStdFunc("IsValid", "bool", "var val", 1, 1);
-        addStdFunc("type", "string", "var val", 1, 1);
         addStdFunc("array", "array", "int size, var fill = null", 1, 2);
-        addStdFunc("arrayofsize", "array", "int size, var fill = null", 1, 2);
-        addStdFunc("GetFunctionSignature", "string", "var fn", 1, 1);
-        addStdFunc("AnglesToForward", "vector", "vector angles", 1, 1);
-        addStdFunc("AnglesToRight", "vector", "vector angles", 1, 1);
-        addStdFunc("AnglesToUp", "vector", "vector angles", 1, 1);
-        addStdFunc("AnglesCompose", "vector", "vector a, vector b", 2, 2);
-        addStdFunc("AnglesInverse", "vector", "vector a", 1, 1);
-        addStdFunc("AnglesLerp", "vector", "vector a, vector b, float frac", 3, 3);
-        addStdFunc("VectorToAngles", "vector", "vector vec", 1, 1);
-        addStdFunc("VectorRotate", "vector", "vector vec, vector angles", 2, 2);
         addStdFunc("Length", "float", "vector v", 1, 1);
         addStdFunc("LengthSqr", "float", "vector v", 1, 1);
         addStdFunc("Length2D", "float", "vector v", 1, 1);
         addStdFunc("Length2DSqr", "float", "vector v", 1, 1);
+        addStdFunc("Dot", "float", "vector a, vector b", 2, 2);
         addStdFunc("DotProduct", "float", "vector a, vector b", 2, 2);
         addStdFunc("DotProduct2D", "float", "vector a, vector b", 2, 2);
+        addStdFunc("Cross", "vector", "vector a, vector b", 2, 2);
         addStdFunc("CrossProduct", "vector", "vector a, vector b", 2, 2);
+        addStdFunc("CrossProduct2D", "float", "vector a, vector b", 2, 2);
+        addStdFunc("Norm", "vector", "vector v", 1, 1);
         addStdFunc("Normalize", "vector", "vector v", 1, 1);
         addStdFunc("Distance", "float", "vector a, vector b", 2, 2);
         addStdFunc("DistanceSqr", "float", "vector a, vector b", 2, 2);
         addStdFunc("Distance2D", "float", "vector a, vector b", 2, 2);
         addStdFunc("Distance2DSqr", "float", "vector a, vector b", 2, 2);
-        addStdFunc("Obfuscate", "var", "var val, var seed = 0", 1, 2);
-        addStdFunc("RegisterSignal", "void", "string sig", 1, 1);
-        addStdFunc("IsValidSignal", "bool", "string sig", 1, 1);
-        addStdFunc("Wait", "void", "float time", 1, 1);
-        addStdFunc("WaitSignal", "table", "var ent, string sig, ...", 2, INT_MAX, true);
-        addStdFunc("WaitSignalTimeout", "table", "var ent, float timeout, string sig, ...", 3, INT_MAX, true);
-        addStdFunc("WaitSignalForever", "table", "var ent, string sig, ...", 2, INT_MAX, true);
-        addStdFunc("signum", "float", "float x", 1, 1);
-        addStdFunc("deg_sin", "float", "float deg", 1, 1);
-        addStdFunc("deg_cos", "float", "float deg", 1, 1);
-        addStdFunc("deg_tan", "float", "float deg", 1, 1);
-        addStdFunc("deg_asin", "float", "float x", 1, 1);
-        addStdFunc("deg_acos", "float", "float x", 1, 1);
-        addStdFunc("deg_atan", "float", "float x", 1, 1);
-        addStdFunc("deg_atan2", "float", "float y, float x", 2, 2);
-        addStdFunc("Signal", "void", "var ent, string sig, ...", 2, INT_MAX, true);
-        addStdFunc("EndSignal", "void", "var ent, string sig, ...", 2, INT_MAX, true);
-        addStdFunc("OnThreadEnd", "void", "var fn", 1, 1);
-        addStdFunc("WaitFrame", "void", "", 0, 0);
-        addStdFunc("WaitForever", "void", "", 0, 0);
-        addStdFunc("WaitEndFrame", "void", "", 0, 0);
-        addStdFunc("GetStack", "string", "int skip = 0", 0, 1);
-        addStdFunc("DumpStack", "void", "int skip = 0", 0, 1);
-        addStdFunc("ThreadHasSignal", "bool", "var ent, string sig", 2, 2);
-        addStdFunc("SetThreadName", "void", "string name", 1, 1);
-        addStdFunc("IsNewThread", "bool", "", 0, 0);
-        addStdFunc("AssertIsNewThread", "void", "", 0, 0);
-        addStdFunc("AssertNotNewThread", "void", "", 0, 0);
+        addStdFunc("hashof", "int", "var val", 1, 1);
 
-        // Built-in constants / implicit keywords with exact types
-        const std::pair<const char*, const char*> stdConsts[] = {
-            { "PI", "float" }, { "FLT_MAX", "float" }, { "FLT_MIN", "float" }, { "FLT_EPSILON", "float" },
-            { "RAND_MAX", "int" }, { "INT_MAX", "int" }, { "INT_MIN", "int" },
-            { "SERVER", "bool" }, { "CLIENT", "bool" }, { "UI", "bool" },
-            { "MP", "bool" }, { "SP", "bool" }, { "DEV", "bool" }, { "DEVELOPER", "bool" },
-            { "LISTEN_SERVER", "bool" }, { "PC_PROG", "bool" }, { "CONSOLE_PROG", "bool" },
-            { "DURANGO_PROG", "bool" }, { "PS4_PROG", "bool" }, { "LOBBY", "bool" },
-            { "_version_", "string" }, { "_intsize_", "int" }, { "_floatsize_", "int" }, { "_charsize_", "int" },
-            { "this", "var" }, { "base", "var" }, { "vargv", "array" }, { "vargc", "int" }
+        // 5. Typed signatures for root_globals native closures.
+        // When a JSON dump was loaded, ONLY refine functions that actually exist in that VM's dump
+        // (never invent a symbol that is missing from the live VM!).
+        const bool hadJsonDump = !constants.empty();
+        auto refineOrAddRootFunc = [&](const char* name, const char* ret, const char* paramStr, int minA, int maxA, bool var = false)
+        {
+            auto it = functions.find(name);
+            if (hadJsonDump)
+            {
+                if (it == functions.end() || !it->second.unknownArity)
+                    return;
+            }
+            else if (it != functions.end())
+            {
+                return;
+            }
+
+            FuncSig s;
+            s.name = name;
+            s.returnType = ret;
+            s.parsedReturnType = TypeRef::Parse(ret);
+            s.rawParams = paramStr ? paramStr : "";
+            if (!s.rawParams.empty())
+                ParseNativeParamTypes(s.rawParams, s.params);
+            s.minArgs = minA;
+            s.maxArgs = var ? INT_MAX : maxA;
+            s.variadic = var;
+            s.isNative = true;
+            functions[name] = std::move(s);
         };
-        for (const auto& [c, ct] : stdConsts)
+
+        refineOrAddRootFunc("clamp", "float", "float val, float lo, float hi", 3, 3);
+        refineOrAddRootFunc("print", "void", "...", 0, INT_MAX, true);
+        refineOrAddRootFunc("printf", "void", "string fmt, ...", 1, INT_MAX, true);
+        refineOrAddRootFunc("Warning", "void", "...", 0, INT_MAX, true);
+        refineOrAddRootFunc("IsValid", "bool", "var val", 1, 1);
+        refineOrAddRootFunc("type", "string", "var val", 1, 1);
+        refineOrAddRootFunc("arrayofsize", "array", "int size, var fill = null", 1, 2);
+        refineOrAddRootFunc("GetFunctionSignature", "string", "var fn", 1, 1);
+        refineOrAddRootFunc("AnglesToForward", "vector", "vector angles", 1, 1);
+        refineOrAddRootFunc("AnglesToRight", "vector", "vector angles", 1, 1);
+        refineOrAddRootFunc("AnglesToUp", "vector", "vector angles", 1, 1);
+        refineOrAddRootFunc("AnglesCompose", "vector", "vector a, vector b", 2, 2);
+        refineOrAddRootFunc("AnglesInverse", "vector", "vector a", 1, 1);
+        refineOrAddRootFunc("AnglesLerp", "vector", "vector a, vector b, float frac", 3, 3);
+        refineOrAddRootFunc("VectorToAngles", "vector", "vector vec", 1, 1);
+        refineOrAddRootFunc("VectorRotate", "vector", "vector vec, vector angles", 2, 2);
+
+        if (!hadJsonDump)
+        {
+            const std::pair<const char*, const char*> fallbackConsts[] = {
+                { "PI", "float" }, { "RAND_MAX", "int" },
+                { "SERVER", "bool" }, { "CLIENT", "bool" }, { "UI", "bool" },
+                { "MP", "bool" }, { "SP", "bool" }, { "DEVELOPER", "bool" },
+                { "LISTEN_SERVER", "bool" }, { "PC_PROG", "bool" }, { "CONSOLE_PROG", "bool" },
+                { "DURANGO_PROG", "bool" }, { "PS4_PROG", "bool" },
+                { "_version_", "string" }, { "_intsize_", "int" }, { "_floatsize_", "int" }, { "_charsize_", "int" }
+            };
+            for (const auto& [c, ct] : fallbackConsts)
+                constants[c] = ct;
+        }
+
+        // 6. Language-level implicit identifiers & compile-time defines (always valid in Respawn Squirrel)
+        // NOTE: FLT_EPSILON, FLT_MIN do NOT exist in r5apex.exe; FLT_MAX/INT_MAX/INT_MIN
+        // come from sh_consts.gnut when compiled for that VM, NOT from the C++ VM itself.
+        const std::pair<const char*, const char*> langIdents[] = {
+            { "this", "var" }, { "parent", "var" }, { "vargv", "array" }, { "vargc", "int" },
+            { "DEV", "bool" }
+        };
+        for (const auto& [c, ct] : langIdents)
         {
             if (constants.find(c) == constants.end())
                 constants[c] = ct;
@@ -816,32 +857,31 @@ namespace sqc
         for (const char* nt : extraNativeTypes)
             nativeTypes.insert(nt);
 
-        // Built-in type delegates
+        // 7. Exact r5apex.exe built-in type delegates (0x1417249D0..0x1417257F0)
         builtinMethods["array"] = {
-            "len", "append", "push", "extend", "pop", "top", "insert", "remove", "fastremove",
-            "removebyvalue", "fastremovebyvalue", "resize", "reverse", "sort", "slice", "find",
-            "contains", "clear", "apply", "map", "reduce", "filter", "randomize", "getrandom",
-            "clone", "weakref", "tostring", "isEmpty"
+            "len", "append", "extend", "push", "pop", "top", "insert", "remove", "fastremove",
+            "removebyvalue", "fastremovebyvalue", "resize", "reverse", "sort", "slice",
+            "contains", "find", "randomize", "getrandom", "join", "weakref", "tostring", "clear"
         };
         builtinMethods["string"] = {
-            "len", "tointeger", "tofloat", "tostring", "slice", "find", "tolower", "toupper",
-            "split", "strip", "lstrip", "rstrip", "weakref"
+            "len", "tointeger", "tofloat", "tostring", "slice", "find", "find_olduntyped",
+            "tolower", "toupper", "weakref"
         };
         builtinMethods["table"] = {
-            "len", "rawget", "rawset", "rawdelete", "rawin", "clear", "setdelegate", "getdelegate",
-            "filter", "keys", "values", "weakref", "tostring"
+            "len", "rawget", "rawset", "rawdelete", "rawin", "weakref", "tostring", "clear"
         };
         builtinMethods["vector"] = {
             "Length", "LengthSqr", "Length2D", "Length2DSqr", "Norm", "Dot", "Cross", "tostring"
         };
         builtinMethods["number"] = {
-            "tofloat", "tointeger", "tostring", "tochar", "weakref"
+            "tointeger", "tofloat", "tostring", "tochar", "weakref"
         };
         builtinMethods["closure"] = {
-            "call", "pcall", "acall", "pacall", "bindenv", "getinfos", "setroot", "getroot", "weakref"
+            "call", "pcall", "acall", "pacall", "weakref", "tostring", "bindenv", "getinfos"
         };
         builtinMethods["thread"] = {
-            "call", "wakeup", "getstatus", "getstackinfos", "weakref"
+            "call", "acall", "safecall", "safeacall", "wakeup", "safewakeup",
+            "getstatus", "weakref", "getstackinfos", "tostring"
         };
         builtinMethods["weakref"] = {
             "ref", "weakref"
