@@ -3,6 +3,7 @@
 #include "diagnostic.hpp"
 #include "lexer.hpp"
 #include "rson.hpp"
+#include "types.hpp"
 #include <string>
 #include <unordered_map>
 #include <unordered_set>
@@ -13,7 +14,7 @@ namespace sqc
     struct StructInfo
     {
         std::string name;
-        std::unordered_map<std::string, std::string> fields; // fieldName -> baseType
+        std::unordered_map<std::string, TypeRef> fields; // fieldName -> full TypeRef
         bool isGlobal = false;
         std::string definedFile;
         int definedLine = 0;
@@ -40,11 +41,11 @@ namespace sqc
         // File-level symbols
         std::unordered_map<std::string, int> declaredGlobalFuncs; // name -> line
         std::unordered_map<std::string, FuncSig> fileFuncs;
-        std::unordered_map<std::string, std::string> fileVars;    // name -> type
-        std::unordered_map<std::string, std::string> fileConsts;  // name -> type
+        std::unordered_map<std::string, TypeRef> fileVars;    // name -> TypeRef
+        std::unordered_map<std::string, TypeRef> fileConsts;  // name -> TypeRef
         std::unordered_map<std::string, StructInfo> fileStructs;
         std::unordered_map<std::string, EnumInfo> fileEnums;
-        std::unordered_map<std::string, std::string> fileTypedefs; // alias -> targetBaseType
+        std::unordered_map<std::string, TypeRef> fileTypedefs; // alias -> target TypeRef
     };
 
     struct CompileStats
@@ -57,6 +58,14 @@ namespace sqc
         int errors = 0;
         int warnings = 0;
         double elapsedMs = 0.0;
+    };
+
+    enum class AssignCheck
+    {
+        Ok,
+        TypeMismatch,
+        OrnullMismatch,
+        VoidValue,
     };
 
     class VMCompiler
@@ -79,16 +88,18 @@ namespace sqc
 
         // Global script symbols across all units in this VM
         std::unordered_map<std::string, FuncSig> m_globalFuncs;
-        std::unordered_map<std::string, std::string> m_globalVars;
-        std::unordered_map<std::string, std::string> m_globalConsts;
+        std::unordered_map<std::string, TypeRef> m_globalVars;
+        std::unordered_map<std::string, TypeRef> m_globalConsts;
         std::unordered_map<std::string, StructInfo> m_globalStructs;
         std::unordered_map<std::string, EnumInfo> m_globalEnums;
-        std::unordered_map<std::string, std::string> m_globalTypedefs;
+        std::unordered_map<std::string, TypeRef> m_globalTypedefs;
         std::unordered_set<std::string> m_knownTypeNames;
         int m_anonStructCounter = 0;
 
         bool IsKnownTypeName(const ScriptUnit& unit, const std::string& name) const;
-        std::string ResolveTypedef(const ScriptUnit& unit, const std::string& typeName) const;
+        bool IsEnumTypeName(const ScriptUnit& unit, const std::string& name) const;
+        TypeRef ResolveType(const ScriptUnit& unit, const TypeRef& t) const;
+        AssignCheck CheckAssignable(const ScriptUnit& unit, const TypeRef& expected, const TypeRef& actual) const;
         const StructInfo* FindStruct(const ScriptUnit& unit, const std::string& name) const;
         const EnumInfo* FindEnum(const ScriptUnit& unit, const std::string& name) const;
         const FuncSig* FindFunction(const ScriptUnit& unit, const std::string& name) const;

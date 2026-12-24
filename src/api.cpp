@@ -1,8 +1,11 @@
 #include "api.hpp"
 #include <algorithm>
 #include <cctype>
+#include <filesystem>
 #include <fstream>
 #include <sstream>
+
+namespace fs = std::filesystem;
 
 namespace sqc
 {
@@ -14,6 +17,7 @@ namespace sqc
             enum Type { Null, Bool, Number, String, Array, Object } type = Null;
             bool b = false;
             double n = 0.0;
+            bool isFloat = false;
             std::string s;
             std::vector<JVal> arr;
             std::unordered_map<std::string, JVal> obj;
@@ -129,7 +133,10 @@ namespace sqc
                     v.type = JVal::Number;
                     size_t start = pos;
                     while (pos < src.size() && (std::isdigit((unsigned char)src[pos]) || src[pos] == '-' || src[pos] == '+' || src[pos] == '.' || src[pos] == 'e' || src[pos] == 'E'))
+                    {
+                        if (src[pos] == '.' || src[pos] == 'e' || src[pos] == 'E') v.isFloat = true;
                         ++pos;
+                    }
                     try { v.n = std::stod(src.substr(start, pos - start)); } catch (...) { v.n = 0.0; }
                 }
                 return v;
@@ -138,11 +145,7 @@ namespace sqc
 
         std::string Trim(const std::string& s)
         {
-            size_t a = 0;
-            while (a < s.size() && std::isspace((unsigned char)s[a])) ++a;
-            size_t b = s.size();
-            while (b > a && std::isspace((unsigned char)s[b - 1])) --b;
-            return s.substr(a, b - a);
+            return TypeRef::TrimStr(s);
         }
 
         void ExtractTypeNames(const std::string& typeStr, std::unordered_set<std::string>& outTypes)
@@ -155,7 +158,6 @@ namespace sqc
                     size_t start = i;
                     while (i < typeStr.size() && (std::isalnum((unsigned char)typeStr[i]) || typeStr[i] == '_')) ++i;
                     std::string tok = typeStr.substr(start, i - start);
-                    // Heuristic: native struct types start with uppercase (TraceResults, VisibleEntityInCone, etc.)
                     if (!tok.empty() && std::isupper((unsigned char)tok[0]))
                         outTypes.insert(tok);
                 }
@@ -164,6 +166,27 @@ namespace sqc
                     ++i;
                 }
             }
+        }
+
+        bool IsLikelyTypeKeyword(const std::string& tok)
+        {
+            static const std::unordered_set<std::string> kKnown = {
+                "void", "int", "float", "bool", "string", "vector", "asset",
+                "entity", "var", "table", "array", "Obfuscate", "structdef",
+                "functionref", "thread", "userdata", "number", "integer", "boolean", "closure"
+            };
+            if (kKnown.count(tok)) return true;
+            if (!tok.empty() && std::isupper((unsigned char)tok[0])) return true;
+            return false;
+        }
+
+        bool VMMatchesString(VMKind vm, const std::string& vmStr)
+        {
+            if (vmStr.empty() || vmStr == "all" || vmStr == "shared") return true;
+            if (vm == VMKind::SERVER && (vmStr == "server" || vmStr == "SERVER")) return true;
+            if (vm == VMKind::CLIENT && (vmStr == "client" || vmStr == "CLIENT")) return true;
+            if (vm == VMKind::UI && (vmStr == "ui" || vmStr == "UI")) return true;
+            return false;
         }
     }
 
@@ -182,35 +205,7 @@ namespace sqc
             return;
         }
 
-        // Split top-level commas respecting <...>, (...), [...]
-        std::vector<std::string> parts;
-        int angle = 0, paren = 0, bracket = 0;
-        bool inStr = false;
-        size_t start = 0;
-        for (size_t i = 0; i < trimmed.size(); ++i)
-        {
-            char c = trimmed[i];
-            if (inStr)
-            {
-                if (c == '\\' && i + 1 < trimmed.size()) ++i;
-                else if (c == '"') inStr = false;
-                continue;
-            }
-            if (c == '"') { inStr = true; continue; }
-            if (c == '<') ++angle;
-            else if (c == '>' && angle > 0) --angle;
-            else if (c == '(') ++paren;
-            else if (c == ')' && paren > 0) --paren;
-            else if (c == '[') ++bracket;
-            else if (c == ']' && bracket > 0) --bracket;
-            else if (c == ',' && angle == 0 && paren == 0 && bracket == 0)
-            {
-                parts.push_back(Trim(trimmed.substr(start, i - start)));
-                start = i + 1;
-            }
-        }
-        if (start < trimmed.size())
-            parts.push_back(Trim(trimmed.substr(start)));
+        auto parts = TypeRef::SplitTopLevel(trimmed, ',');
 
         for (const std::string& part : parts)
         {
@@ -224,7 +219,6 @@ namespace sqc
             bool isOptional = false;
             if (!part.empty() && part.front() == '[')
                 isOptional = true;
-            // Check for '=' at top level (default argument)
             int a = 0, p = 0;
             for (char c : part)
             {
@@ -245,7 +239,104 @@ namespace sqc
             maxArgs = INT_MAX;
     }
 
-    bool NativeAPI::LoadFromJson(const std::string& jsonPath, std::string* errOut)
+    void ParseNativeParamTypes(const std::string& params, std::vector<ParamInfo>& outParams)
+    {
+        outParams.clear();
+        std::string trimmed = Trim(params);
+        if (trimmed.size() >= 2 && trimmed.front() == '(' && trimmed.back() == ')')
+            trimmed = Trim(trimmed.substr(1, trimmed.size() - 2));
+        if (trimmed.empty() || trimmed == "void")
+            return;
+
+        auto parts = TypeRef::SplitTopLevel(trimmed, ',');
+        for (std::string part : parts)
+        {
+            part = Trim(part);
+            if (part.empty() || part == "..." || part.find("...") != std::string::npos)
+                continue;
+
+            bool hasDefault = false;
+            if (!part.empty() && part.front() == '[')
+            {
+                hasDefault = true;
+                part.erase(part.begin());
+                if (!part.empty() && part.back() == ']') part.pop_back();
+                part = Trim(part);
+            }
+
+            // Strip `= default` at top level
+            {
+                int a = 0, p = 0, b = 0;
+                for (size_t i = 0; i < part.size(); ++i)
+                {
+                    char c = part[i];
+                    if (c == '<') ++a;
+                    else if (c == '>' && a > 0) --a;
+                    else if (c == '(') ++p;
+                    else if (c == ')' && p > 0) --p;
+                    else if (c == '[') ++b;
+                    else if (c == ']' && b > 0) --b;
+                    else if (c == '=' && a == 0 && p == 0 && b == 0)
+                    {
+                        hasDefault = true;
+                        part = Trim(part.substr(0, i));
+                        break;
+                    }
+                }
+            }
+
+            if (part.empty()) continue;
+
+            // Split `<Type> <paramName>` by finding the last top-level whitespace not inside `<...>` or `(...)`
+            // Watch out for trailing ` ornull` (which is part of the type, NOT a param name!)
+            int a = 0, p = 0;
+            size_t lastSpace = std::string::npos;
+            for (size_t i = 0; i < part.size(); ++i)
+            {
+                char c = part[i];
+                if (c == '<') ++a;
+                else if (c == '>' && a > 0) --a;
+                else if (c == '(') ++p;
+                else if (c == ')' && p > 0) --p;
+                else if (std::isspace((unsigned char)c) && a == 0 && p == 0)
+                    lastSpace = i;
+            }
+
+            ParamInfo info;
+            info.hasDefault = hasDefault;
+
+            if (lastSpace != std::string::npos)
+            {
+                std::string tail = Trim(part.substr(lastSpace + 1));
+                std::string head = Trim(part.substr(0, lastSpace));
+                if (tail == "ornull" || tail.find('(') != std::string::npos || tail.find('>') != std::string::npos || tail.find("functionref") != std::string::npos)
+                {
+                    // Whole string is a type with no parameter name
+                    info.type = TypeRef::Parse(part);
+                }
+                else
+                {
+                    info.name = tail;
+                    info.type = TypeRef::Parse(head);
+                }
+            }
+            else
+            {
+                // Single token: either a bare type (`float`) or an untyped param name (`player`)
+                if (IsLikelyTypeKeyword(part) || part.find('<') != std::string::npos)
+                    info.type = TypeRef::Parse(part);
+                else
+                {
+                    info.name = part;
+                    info.type = TypeRef::Var();
+                }
+            }
+
+            outParams.push_back(std::move(info));
+        }
+    }
+
+    bool NativeAPI::MergeFromJson(const std::string& jsonPath, std::string* errOut)
     {
         std::ifstream ifs(jsonPath, std::ios::binary);
         if (!ifs.is_open())
@@ -265,6 +356,13 @@ namespace sqc
             return false;
         }
 
+        // Optional VM filter in overlay files (e.g. "vm": "server" | "client" | "ui" | "all")
+        if (auto vmIt = root.obj.find("vm"); vmIt != root.obj.end() && vmIt->second.type == JVal::String)
+        {
+            if (!VMMatchesString(vm, vmIt->second.s))
+                return true; // Not applicable to this VM
+        }
+
         // Functions
         auto fnIt = root.obj.find("functions");
         if (fnIt != root.obj.end() && fnIt->second.type == JVal::Object)
@@ -272,13 +370,23 @@ namespace sqc
             for (const auto& [name, val] : fnIt->second.obj)
             {
                 if (val.type != JVal::Object) continue;
+                if (auto fvm = val.obj.find("vm"); fvm != val.obj.end() && fvm->second.type == JVal::String)
+                {
+                    if (!VMMatchesString(vm, fvm->second.s)) continue;
+                }
                 FuncSig sig;
                 sig.name = name;
                 sig.isNative = true;
                 if (auto it = val.obj.find("return"); it != val.obj.end())
                 {
                     sig.returnType = it->second.s;
+                    sig.parsedReturnType = TypeRef::Parse(sig.returnType);
                     ExtractTypeNames(sig.returnType, nativeTypes);
+                }
+                else
+                {
+                    sig.returnType = "var";
+                    sig.parsedReturnType = TypeRef::Var();
                 }
                 if (auto it = val.obj.find("params"); it != val.obj.end())
                 {
@@ -288,11 +396,13 @@ namespace sqc
                 bool varHint = false;
                 if (auto it = val.obj.find("variadic"); it != val.obj.end()) varHint = it->second.b;
                 ParseParamStringArity(sig.rawParams, varHint, sig.minArgs, sig.maxArgs, sig.variadic);
+                ParseNativeParamTypes(sig.rawParams, sig.params);
 
                 // Respawn VGUI Hud_* native bindings often omit the leading `var element` parameter
                 // in their help string or parse variable stack args dynamically (e.g. Hud_SetColor).
                 if (name.rfind("Hud_", 0) == 0)
                 {
+                    sig.skipParamTypes = true;
                     if (sig.rawParams.empty())
                     {
                         sig.unknownArity = true;
@@ -303,14 +413,24 @@ namespace sqc
                     }
                 }
                 // Untyped help-string-only bindings (no space between type & param name, e.g. `player, text, xPos`)
-                // frequently allow optional trailing parameters via sq_gettop.
                 if (!sig.rawParams.empty() && sig.rawParams.find(' ') == std::string::npos && sig.rawParams.find(',') != std::string::npos)
                 {
                     sig.unknownArity = true;
+                    sig.skipParamTypes = true;
+                }
+                if (name == "SendHudMessage" || name == "Rumble_Play" || name == "RuiSetArg" ||
+                    name.rfind("RuiSet", 0) == 0 || name.rfind("RuiTrack", 0) == 0)
+                {
+                    sig.skipParamTypes = true;
                 }
                 if (name == "SendHudMessage" || name == "Rumble_Play")
                 {
                     sig.unknownArity = true;
+                }
+                if (name == "CreatePlayerPOI")
+                {
+                    sig.returnType = "entity";
+                    sig.parsedReturnType = TypeRef::Simple("entity");
                 }
 
                 functions[name] = std::move(sig);
@@ -324,9 +444,10 @@ namespace sqc
             for (const auto& [cname, cval] : clsIt->second.obj)
             {
                 if (cval.type != JVal::Object) continue;
-                ClassInfo ci;
+                ClassInfo& ci = classes[cname];
                 ci.name = cname;
-                if (auto it = cval.obj.find("base"); it != cval.obj.end()) ci.baseName = it->second.s;
+                if (auto it = cval.obj.find("base"); it != cval.obj.end() && !it->second.s.empty())
+                    ci.baseName = it->second.s;
                 if (auto mit = cval.obj.find("methods"); mit != cval.obj.end() && mit->second.type == JVal::Object)
                 {
                     for (const auto& [mname, mval] : mit->second.obj)
@@ -338,7 +459,13 @@ namespace sqc
                         if (auto it = mval.obj.find("return"); it != mval.obj.end())
                         {
                             msig.returnType = it->second.s;
+                            msig.parsedReturnType = TypeRef::Parse(msig.returnType);
                             ExtractTypeNames(msig.returnType, nativeTypes);
+                        }
+                        else
+                        {
+                            msig.returnType = "var";
+                            msig.parsedReturnType = TypeRef::Var();
                         }
                         if (auto it = mval.obj.find("params"); it != mval.obj.end())
                         {
@@ -348,10 +475,10 @@ namespace sqc
                         bool varHint = false;
                         if (auto it = mval.obj.find("variadic"); it != mval.obj.end()) varHint = it->second.b;
                         ParseParamStringArity(msig.rawParams, varHint, msig.minArgs, msig.maxArgs, msig.variadic);
+                        ParseNativeParamTypes(msig.rawParams, msig.params);
                         ci.methods[mname] = std::move(msig);
                     }
                 }
-                classes[cname] = std::move(ci);
             }
         }
 
@@ -369,8 +496,10 @@ namespace sqc
                         FuncSig sig;
                         sig.name = gname;
                         sig.returnType = "var";
+                        sig.parsedReturnType = TypeRef::Var();
                         sig.variadic = true;
                         sig.unknownArity = true;
+                        sig.skipParamTypes = true;
                         sig.maxArgs = INT_MAX;
                         sig.isNative = true;
                         functions[gname] = std::move(sig);
@@ -388,7 +517,7 @@ namespace sqc
                 std::string t = "int";
                 if (cval.type == JVal::Bool) t = "bool";
                 else if (cval.type == JVal::String) t = "string";
-                else if (cval.type == JVal::Number) t = "number";
+                else if (cval.type == JVal::Number) t = cval.isFloat ? "float" : "int";
                 constants[cname] = t;
             }
         }
@@ -406,20 +535,159 @@ namespace sqc
             }
         }
 
+        RebuildEntityMethodIndex();
+        return true;
+    }
+
+    bool NativeAPI::LoadFromJson(const std::string& jsonPath, std::string* errOut)
+    {
+        if (!MergeFromJson(jsonPath, errOut))
+            return false;
         RegisterStdlib();
         RebuildEntityMethodIndex();
         return true;
     }
 
+    // Automatically scan C++ SDK sources for DEFINE_*_SCRIPTFUNC_NAMED(...) registrations
+    int NativeAPI::LoadFromSdkSourceDir(const std::string& sdkSrcDir)
+    {
+        if (sdkSrcDir.empty() || !fs::exists(sdkSrcDir)) return 0;
+        int added = 0;
+
+        auto parseCppString = [](const std::string& s, size_t& i) -> std::string
+        {
+            while (i < s.size() && std::isspace((unsigned char)s[i])) ++i;
+            if (i >= s.size() || s[i] != '"') return {};
+            std::string out;
+            while (i < s.size() && s[i] == '"')
+            {
+                ++i;
+                while (i < s.size() && s[i] != '"')
+                {
+                    if (s[i] == '\\' && i + 1 < s.size()) { ++i; out.push_back(s[i++]); }
+                    else out.push_back(s[i++]);
+                }
+                if (i < s.size() && s[i] == '"') ++i;
+                while (i < s.size() && std::isspace((unsigned char)s[i])) ++i;
+            }
+            return out;
+        };
+
+        auto parseCppArg = [&](const std::string& s, size_t& i) -> std::string
+        {
+            while (i < s.size() && (std::isspace((unsigned char)s[i]) || s[i] == ',')) ++i;
+            if (i < s.size() && s[i] == '"') return parseCppString(s, i);
+            size_t start = i;
+            int depth = 0;
+            while (i < s.size())
+            {
+                char c = s[i];
+                if (c == '(') ++depth;
+                else if (c == ')') { if (depth == 0) break; --depth; }
+                else if (c == ',' && depth == 0) break;
+                else if (c == '/' && i + 1 < s.size() && s[i + 1] == '/')
+                {
+                    while (i < s.size() && s[i] != '\n') ++i;
+                    continue;
+                }
+                ++i;
+            }
+            return Trim(s.substr(start, i - start));
+        };
+
+        std::error_code ec;
+        for (const auto& entry : fs::recursive_directory_iterator(sdkSrcDir, ec))
+        {
+            if (!entry.is_regular_file()) continue;
+            auto ext = entry.path().extension().string();
+            if (ext != ".cpp" && ext != ".h") continue;
+            std::string pathStr = entry.path().generic_string();
+            if (pathStr.find("/thirdparty/") != std::string::npos ||
+                pathStr.find("/pluginsdk/") != std::string::npos)
+                continue;
+
+            std::ifstream ifs(entry.path(), std::ios::binary);
+            if (!ifs.is_open()) continue;
+            std::ostringstream ss;
+            ss << ifs.rdbuf();
+            std::string text = ss.str();
+            if (text.find("SCRIPTFUNC_NAMED") == std::string::npos) continue;
+
+            size_t pos = 0;
+            while ((pos = text.find("DEFINE_", pos)) != std::string::npos)
+            {
+                size_t lp = text.find('(', pos);
+                if (lp == std::string::npos || lp - pos > 64) { pos += 7; continue; }
+                std::string macro = text.substr(pos, lp - pos);
+                pos = lp + 1;
+
+                if (macro.find("SCRIPTFUNC_NAMED") == std::string::npos) continue;
+
+                // Match VM applicability
+                bool applies = false;
+                if (macro.find("_SHARED_") != std::string::npos) applies = true;
+                else if (macro.find("_SERVER_") != std::string::npos) applies = (vm == VMKind::SERVER);
+                else if (macro.find("_CLIENT_") != std::string::npos) applies = (vm == VMKind::CLIENT);
+                else if (macro.find("_UISERVER_") != std::string::npos || macro.find("_ADMIN_") != std::string::npos || macro.find("_UI_") != std::string::npos)
+                    applies = (vm == VMKind::UI);
+
+                if (!applies) continue;
+
+                // Macro formats:
+                // DEFINE_*_SCRIPTFUNC_NAMED(s, funcName, help, retType, params, isVariadic)
+                // DEFINE_*_SCRIPTFUNC_NAMED_CUSTOM(s, scriptName, cppFunc, help, retType, params, isVariadic)
+                size_t idx = lp + 1;
+                std::string argVm = parseCppArg(text, idx);
+                (void)argVm;
+                std::string nameArg = parseCppArg(text, idx);
+                if (macro.find("_CUSTOM") != std::string::npos)
+                {
+                    (void)parseCppArg(text, idx); // cppFunc
+                }
+                std::string helpArg = parseCppArg(text, idx);
+                (void)helpArg;
+                std::string retArg = parseCppArg(text, idx);
+                std::string paramsArg = parseCppArg(text, idx);
+                std::string varArg = parseCppArg(text, idx);
+
+                // Clean quotes if scriptName was string literal
+                if (nameArg.size() >= 2 && nameArg.front() == '"' && nameArg.back() == '"')
+                    nameArg = nameArg.substr(1, nameArg.size() - 2);
+                if (nameArg.empty() || !std::isalpha((unsigned char)nameArg[0])) continue;
+
+                FuncSig sig;
+                sig.name = nameArg;
+                sig.isNative = true;
+                sig.returnType = retArg.empty() ? "var" : retArg;
+                sig.parsedReturnType = TypeRef::Parse(sig.returnType);
+                sig.rawParams = paramsArg;
+                bool varHint = (varArg == "true" || varArg == "1");
+                ParseParamStringArity(sig.rawParams, varHint, sig.minArgs, sig.maxArgs, sig.variadic);
+                ParseNativeParamTypes(sig.rawParams, sig.params);
+                ExtractTypeNames(sig.returnType, nativeTypes);
+                ExtractTypeNames(sig.rawParams, nativeTypes);
+
+                if (functions.find(nameArg) == functions.end())
+                    ++added;
+                functions[nameArg] = std::move(sig);
+            }
+        }
+        return added;
+    }
+
     void NativeAPI::RegisterStdlib()
     {
-        auto addStdFunc = [&](const char* name, const char* ret, int minA, int maxA, bool var = false)
+        auto addStdFunc = [&](const char* name, const char* ret, const char* paramStr, int minA, int maxA, bool var = false)
         {
             if (functions.find(name) == functions.end())
             {
                 FuncSig s;
                 s.name = name;
                 s.returnType = ret;
+                s.parsedReturnType = TypeRef::Parse(ret);
+                s.rawParams = paramStr ? paramStr : "";
+                if (!s.rawParams.empty())
+                    ParseNativeParamTypes(s.rawParams, s.params);
                 s.minArgs = minA;
                 s.maxArgs = var ? INT_MAX : maxA;
                 s.variadic = var;
@@ -429,115 +697,119 @@ namespace sqc
         };
 
         // Squirrel stdlib math & string & base functions (not in RegisterFunctionGuts)
-        addStdFunc("abs", "int", 1, 1);
-        addStdFunc("fabs", "float", 1, 1);
-        addStdFunc("sqrt", "float", 1, 1);
-        addStdFunc("sin", "float", 1, 1);
-        addStdFunc("cos", "float", 1, 1);
-        addStdFunc("tan", "float", 1, 1);
-        addStdFunc("asin", "float", 1, 1);
-        addStdFunc("acos", "float", 1, 1);
-        addStdFunc("atan", "float", 1, 1);
-        addStdFunc("atan2", "float", 2, 2);
-        addStdFunc("floor", "float", 1, 1);
-        addStdFunc("ceil", "float", 1, 1);
-        addStdFunc("pow", "float", 2, 2);
-        addStdFunc("exp", "float", 1, 1);
-        addStdFunc("log", "float", 1, 1);
-        addStdFunc("log10", "float", 1, 1);
-        addStdFunc("rand", "int", 0, 0);
-        addStdFunc("srand", "void", 1, 1);
-        addStdFunc("min", "float", 2, 2);
-        addStdFunc("max", "float", 2, 2);
-        addStdFunc("minint", "int", 2, 2);
-        addStdFunc("maxint", "int", 2, 2);
-        addStdFunc("clamp", "float", 3, 3);
-        addStdFunc("format", "string", 1, INT_MAX, true);
-        addStdFunc("strip", "string", 1, 1);
-        addStdFunc("lstrip", "string", 1, 1);
-        addStdFunc("rstrip", "string", 1, 1);
-        addStdFunc("split", "array<string>", 2, 2);
-        addStdFunc("regexp", "var", 1, 1);
-        addStdFunc("Assert", "void", 1, INT_MAX, true);
-        addStdFunc("assert", "void", 1, INT_MAX, true);
-        addStdFunc("Vector", "vector", 0, 3);
-        addStdFunc("print", "void", 0, INT_MAX, true);
-        addStdFunc("printf", "void", 1, INT_MAX, true);
-        addStdFunc("printl", "void", 0, INT_MAX, true);
-        addStdFunc("printt", "void", 0, INT_MAX, true);
-        addStdFunc("Warning", "void", 0, INT_MAX, true);
-        addStdFunc("IsValid", "bool", 1, 1);
-        addStdFunc("type", "string", 1, 1);
-        addStdFunc("array", "array", 1, 2);
-        addStdFunc("arrayofsize", "array", 1, 2);
-        addStdFunc("GetFunctionSignature", "string", 1, 1);
-        addStdFunc("AnglesToForward", "vector", 1, 1);
-        addStdFunc("AnglesToRight", "vector", 1, 1);
-        addStdFunc("AnglesToUp", "vector", 1, 1);
-        addStdFunc("AnglesCompose", "vector", 2, 2);
-        addStdFunc("AnglesInverse", "vector", 1, 1);
-        addStdFunc("AnglesLerp", "vector", 3, 3);
-        addStdFunc("VectorToAngles", "vector", 1, 1);
-        addStdFunc("VectorRotate", "vector", 2, 2);
-        addStdFunc("Length", "float", 1, 1);
-        addStdFunc("LengthSqr", "float", 1, 1);
-        addStdFunc("Length2D", "float", 1, 1);
-        addStdFunc("Length2DSqr", "float", 1, 1);
-        addStdFunc("DotProduct", "float", 2, 2);
-        addStdFunc("DotProduct2D", "float", 2, 2);
-        addStdFunc("CrossProduct", "vector", 2, 2);
-        addStdFunc("Normalize", "vector", 1, 1);
-        addStdFunc("Distance", "float", 2, 2);
-        addStdFunc("DistanceSqr", "float", 2, 2);
-        addStdFunc("Distance2D", "float", 2, 2);
-        addStdFunc("Distance2DSqr", "float", 2, 2);
-        addStdFunc("Obfuscate", "var", 1, 2);
-        addStdFunc("RegisterSignal", "void", 1, 1);
-        addStdFunc("IsValidSignal", "bool", 1, 1);
-        addStdFunc("Wait", "void", 1, 1);
-        addStdFunc("WaitSignal", "table", 2, INT_MAX, true);
-        addStdFunc("WaitSignalTimeout", "table", 3, INT_MAX, true);
-        addStdFunc("WaitSignalForever", "table", 2, INT_MAX, true);
-        addStdFunc("signum", "float", 1, 1);
-        addStdFunc("deg_sin", "float", 1, 1);
-        addStdFunc("deg_cos", "float", 1, 1);
-        addStdFunc("deg_tan", "float", 1, 1);
-        addStdFunc("deg_asin", "float", 1, 1);
-        addStdFunc("deg_acos", "float", 1, 1);
-        addStdFunc("deg_atan", "float", 1, 1);
-        addStdFunc("deg_atan2", "float", 2, 2);
-        addStdFunc("Signal", "void", 2, INT_MAX, true);
-        addStdFunc("EndSignal", "void", 2, INT_MAX, true);
-        addStdFunc("OnThreadEnd", "void", 1, 1);
-        addStdFunc("WaitFrame", "void", 0, 0);
-        addStdFunc("WaitForever", "void", 0, 0);
-        addStdFunc("WaitEndFrame", "void", 0, 0);
-        addStdFunc("GetStack", "string", 0, 1);
-        addStdFunc("DumpStack", "void", 0, 1);
-        addStdFunc("ThreadHasSignal", "bool", 2, 2);
-        addStdFunc("SetThreadName", "void", 1, 1);
-        addStdFunc("IsNewThread", "bool", 0, 0);
-        addStdFunc("AssertIsNewThread", "void", 0, 0);
-        addStdFunc("AssertNotNewThread", "void", 0, 0);
+        addStdFunc("abs", "int", "int x", 1, 1);
+        addStdFunc("fabs", "float", "float x", 1, 1);
+        addStdFunc("sqrt", "float", "float x", 1, 1);
+        addStdFunc("sin", "float", "float x", 1, 1);
+        addStdFunc("cos", "float", "float x", 1, 1);
+        addStdFunc("tan", "float", "float x", 1, 1);
+        addStdFunc("asin", "float", "float x", 1, 1);
+        addStdFunc("acos", "float", "float x", 1, 1);
+        addStdFunc("atan", "float", "float x", 1, 1);
+        addStdFunc("atan2", "float", "float y, float x", 2, 2);
+        addStdFunc("floor", "float", "float x", 1, 1);
+        addStdFunc("ceil", "float", "float x", 1, 1);
+        addStdFunc("pow", "float", "float x, float y", 2, 2);
+        addStdFunc("exp", "float", "float x", 1, 1);
+        addStdFunc("log", "float", "float x", 1, 1);
+        addStdFunc("log10", "float", "float x", 1, 1);
+        addStdFunc("rand", "int", "", 0, 0);
+        addStdFunc("srand", "void", "int seed", 1, 1);
+        addStdFunc("min", "float", "float a, float b", 2, 2);
+        addStdFunc("max", "float", "float a, float b", 2, 2);
+        addStdFunc("minint", "int", "int a, int b", 2, 2);
+        addStdFunc("maxint", "int", "int a, int b", 2, 2);
+        addStdFunc("modint", "int", "int a, int b", 2, 2);
+        addStdFunc("clamp", "float", "float val, float lo, float hi", 3, 3);
+        addStdFunc("format", "string", "string fmt, ...", 1, INT_MAX, true);
+        addStdFunc("strip", "string", "string s", 1, 1);
+        addStdFunc("lstrip", "string", "string s", 1, 1);
+        addStdFunc("rstrip", "string", "string s", 1, 1);
+        addStdFunc("split", "array<string>", "string s, string sep", 2, 2);
+        addStdFunc("regexp", "var", "string pattern", 1, 1);
+        addStdFunc("Assert", "void", "var cond, ...", 1, INT_MAX, true);
+        addStdFunc("assert", "void", "var cond, ...", 1, INT_MAX, true);
+        addStdFunc("Vector", "vector", "float x = 0, float y = 0, float z = 0", 0, 3);
+        addStdFunc("print", "void", "...", 0, INT_MAX, true);
+        addStdFunc("printf", "void", "string fmt, ...", 1, INT_MAX, true);
+        addStdFunc("printl", "void", "...", 0, INT_MAX, true);
+        addStdFunc("printt", "void", "...", 0, INT_MAX, true);
+        addStdFunc("Warning", "void", "...", 0, INT_MAX, true);
+        addStdFunc("IsValid", "bool", "var val", 1, 1);
+        addStdFunc("type", "string", "var val", 1, 1);
+        addStdFunc("array", "array", "int size, var fill = null", 1, 2);
+        addStdFunc("arrayofsize", "array", "int size, var fill = null", 1, 2);
+        addStdFunc("GetFunctionSignature", "string", "var fn", 1, 1);
+        addStdFunc("AnglesToForward", "vector", "vector angles", 1, 1);
+        addStdFunc("AnglesToRight", "vector", "vector angles", 1, 1);
+        addStdFunc("AnglesToUp", "vector", "vector angles", 1, 1);
+        addStdFunc("AnglesCompose", "vector", "vector a, vector b", 2, 2);
+        addStdFunc("AnglesInverse", "vector", "vector a", 1, 1);
+        addStdFunc("AnglesLerp", "vector", "vector a, vector b, float frac", 3, 3);
+        addStdFunc("VectorToAngles", "vector", "vector vec", 1, 1);
+        addStdFunc("VectorRotate", "vector", "vector vec, vector angles", 2, 2);
+        addStdFunc("Length", "float", "vector v", 1, 1);
+        addStdFunc("LengthSqr", "float", "vector v", 1, 1);
+        addStdFunc("Length2D", "float", "vector v", 1, 1);
+        addStdFunc("Length2DSqr", "float", "vector v", 1, 1);
+        addStdFunc("DotProduct", "float", "vector a, vector b", 2, 2);
+        addStdFunc("DotProduct2D", "float", "vector a, vector b", 2, 2);
+        addStdFunc("CrossProduct", "vector", "vector a, vector b", 2, 2);
+        addStdFunc("Normalize", "vector", "vector v", 1, 1);
+        addStdFunc("Distance", "float", "vector a, vector b", 2, 2);
+        addStdFunc("DistanceSqr", "float", "vector a, vector b", 2, 2);
+        addStdFunc("Distance2D", "float", "vector a, vector b", 2, 2);
+        addStdFunc("Distance2DSqr", "float", "vector a, vector b", 2, 2);
+        addStdFunc("Obfuscate", "var", "var val, var seed = 0", 1, 2);
+        addStdFunc("RegisterSignal", "void", "string sig", 1, 1);
+        addStdFunc("IsValidSignal", "bool", "string sig", 1, 1);
+        addStdFunc("Wait", "void", "float time", 1, 1);
+        addStdFunc("WaitSignal", "table", "var ent, string sig, ...", 2, INT_MAX, true);
+        addStdFunc("WaitSignalTimeout", "table", "var ent, float timeout, string sig, ...", 3, INT_MAX, true);
+        addStdFunc("WaitSignalForever", "table", "var ent, string sig, ...", 2, INT_MAX, true);
+        addStdFunc("signum", "float", "float x", 1, 1);
+        addStdFunc("deg_sin", "float", "float deg", 1, 1);
+        addStdFunc("deg_cos", "float", "float deg", 1, 1);
+        addStdFunc("deg_tan", "float", "float deg", 1, 1);
+        addStdFunc("deg_asin", "float", "float x", 1, 1);
+        addStdFunc("deg_acos", "float", "float x", 1, 1);
+        addStdFunc("deg_atan", "float", "float x", 1, 1);
+        addStdFunc("deg_atan2", "float", "float y, float x", 2, 2);
+        addStdFunc("Signal", "void", "var ent, string sig, ...", 2, INT_MAX, true);
+        addStdFunc("EndSignal", "void", "var ent, string sig, ...", 2, INT_MAX, true);
+        addStdFunc("OnThreadEnd", "void", "var fn", 1, 1);
+        addStdFunc("WaitFrame", "void", "", 0, 0);
+        addStdFunc("WaitForever", "void", "", 0, 0);
+        addStdFunc("WaitEndFrame", "void", "", 0, 0);
+        addStdFunc("GetStack", "string", "int skip = 0", 0, 1);
+        addStdFunc("DumpStack", "void", "int skip = 0", 0, 1);
+        addStdFunc("ThreadHasSignal", "bool", "var ent, string sig", 2, 2);
+        addStdFunc("SetThreadName", "void", "string name", 1, 1);
+        addStdFunc("IsNewThread", "bool", "", 0, 0);
+        addStdFunc("AssertIsNewThread", "void", "", 0, 0);
+        addStdFunc("AssertNotNewThread", "void", "", 0, 0);
 
-        // Built-in constants / implicit keywords
-        const char* stdConsts[] = {
-            "PI", "RAND_MAX", "INT_MAX", "INT_MIN", "FLT_MAX", "FLT_MIN", "FLT_EPSILON",
-            "SERVER", "CLIENT", "UI", "MP", "SP", "DEV", "DEVELOPER", "LISTEN_SERVER",
-            "PC_PROG", "CONSOLE_PROG", "DURANGO_PROG", "PS4_PROG", "LOBBY",
-            "_version_", "_intsize_", "_floatsize_", "_charsize_",
-            "this", "base", "vargv", "vargc"
+        // Built-in constants / implicit keywords with exact types
+        const std::pair<const char*, const char*> stdConsts[] = {
+            { "PI", "float" }, { "FLT_MAX", "float" }, { "FLT_MIN", "float" }, { "FLT_EPSILON", "float" },
+            { "RAND_MAX", "int" }, { "INT_MAX", "int" }, { "INT_MIN", "int" },
+            { "SERVER", "bool" }, { "CLIENT", "bool" }, { "UI", "bool" },
+            { "MP", "bool" }, { "SP", "bool" }, { "DEV", "bool" }, { "DEVELOPER", "bool" },
+            { "LISTEN_SERVER", "bool" }, { "PC_PROG", "bool" }, { "CONSOLE_PROG", "bool" },
+            { "DURANGO_PROG", "bool" }, { "PS4_PROG", "bool" }, { "LOBBY", "bool" },
+            { "_version_", "string" }, { "_intsize_", "int" }, { "_floatsize_", "int" }, { "_charsize_", "int" },
+            { "this", "var" }, { "base", "var" }, { "vargv", "array" }, { "vargc", "int" }
         };
-        for (const char* c : stdConsts)
+        for (const auto& [c, ct] : stdConsts)
         {
             if (constants.find(c) == constants.end())
-                constants[c] = "var";
+                constants[c] = ct;
         }
 
         // Common native C++ structs passed/returned by engine APIs
         const char* extraNativeTypes[] = {
             "TraceResults", "VisibleEntityInCone", "GRXUserInfo", "GRXScriptOffer",
-            "Party", "PartyMember", "PartyMemberInfo", "CommunityUserInfo",
+            "Party", "PartyMember", "PartyMemberInfo", "CommunityUserInfo", "CommunityFriendsData",
             "SettingsAssetGUID", "WeaponPrimaryAttackParams", "ScriptDamageInfo",
             "UISize", "UIPos", "ClientHudMessage", "MatchmakingData"
         };
@@ -607,5 +879,20 @@ namespace sqc
     bool NativeAPI::HasAnyEntityMethod(const std::string& methodName) const
     {
         return allEntityMethods.find(methodName) != allEntityMethods.end();
+    }
+
+    bool NativeAPI::IsClassDerivedFrom(const std::string& derived, const std::string& base) const
+    {
+        if (derived == base) return true;
+        std::string cur = derived;
+        int guard = 0;
+        while (!cur.empty() && guard++ < 16)
+        {
+            if (cur == base) return true;
+            auto it = classes.find(cur);
+            if (it == classes.end()) break;
+            cur = it->second.baseName;
+        }
+        return false;
     }
 }

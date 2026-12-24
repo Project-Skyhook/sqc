@@ -41,6 +41,9 @@ namespace
             << "Options:\n"
             << "  --platform <dir>         Path to game/platform (default: F:/ApexSeason3/game/platform)\n"
             << "  --api <dir>              Directory with script_api_{server,client,ui}.json (default: <exe>/../api)\n"
+            << "  --extra-api <file.json>  Overlay native API JSON file (repeatable; merges functions/classes/enums)\n"
+            << "  --sdk-src <dir>          Scan SDK C++ source dir for DEFINE_*_SCRIPTFUNC_NAMED registrations\n"
+            << "  --no-auto-sdk            Disable automatic scanning of sibling skyhook-sdk/src\n"
             << "  --vm <server|client|ui|all>  Target VM(s) to compile (default: all)\n"
             << "  --level <map|all>        Also compile scripts/levels/<map>.rson (repeatable, or 'all')\n"
             << "  --extra-script <path>    Also compile an external/unlisted script file in full VM context\n"
@@ -58,6 +61,9 @@ int main(int argc, char** argv)
 {
     std::string platformDir = "F:/ApexSeason3/game/platform";
     std::string apiDir;
+    std::vector<std::string> extraApiFiles;
+    std::string sdkSrcDir;
+    bool autoSdk = true;
     std::string vmArg = "all";
     std::vector<std::string> levels;
     bool allLevels = false;
@@ -75,6 +81,9 @@ int main(int argc, char** argv)
         if (a == "-h" || a == "--help") { PrintHelp(); return 0; }
         else if (a == "--platform" && i + 1 < argc) platformDir = argv[++i];
         else if (a == "--api" && i + 1 < argc) apiDir = argv[++i];
+        else if (a == "--extra-api" && i + 1 < argc) extraApiFiles.push_back(argv[++i]);
+        else if (a == "--sdk-src" && i + 1 < argc) sdkSrcDir = argv[++i];
+        else if (a == "--no-auto-sdk") autoSdk = false;
         else if (a == "--vm" && i + 1 < argc) vmArg = argv[++i];
         else if (a == "--level" && i + 1 < argc)
         {
@@ -106,6 +115,16 @@ int main(int argc, char** argv)
             apiDir = (exeDir.parent_path() / "api").string();
         else
             apiDir = "F:/ApexSeason3/skyhook-sqc/api";
+    }
+
+    // Auto-detect sibling skyhook-sdk/src if --sdk-src wasn't explicitly passed
+    if (sdkSrcDir.empty() && autoSdk)
+    {
+        fs::path pRoot = fs::weakly_canonical(fs::path(platformDir));
+        fs::path cand1 = pRoot.parent_path().parent_path() / "skyhook-sdk" / "src";
+        fs::path cand2 = fs::weakly_canonical(fs::path(argv[0])).parent_path().parent_path().parent_path() / "skyhook-sdk" / "src";
+        if (fs::exists(cand1)) sdkSrcDir = cand1.string();
+        else if (fs::exists(cand2)) sdkSrcDir = cand2.string();
     }
 
     // Discover all levels if `--level all`
@@ -149,6 +168,37 @@ int main(int argc, char** argv)
         {
             std::cerr << "ERROR: " << loadErr << "\n";
             return 2;
+        }
+
+        // Auto-load optional overlay JSONs in --api dir or platform/scripts/sqc_extra_api.json
+        std::vector<std::string> autoOverlays = {
+            apiDir + "/extra_api_shared.json",
+            apiDir + "/extra_api_" + sqc::VMLowerName(vm) + ".json",
+            platformDir + "/scripts/sqc_extra_api.json"
+        };
+        for (const auto& ov : autoOverlays)
+        {
+            if (fs::exists(ov))
+            {
+                std::string ovErr;
+                if (!api.MergeFromJson(ov, &ovErr))
+                    std::cerr << "WARNING: " << ovErr << "\n";
+            }
+        }
+        // User-specified --extra-api overlays
+        for (const auto& ov : extraApiFiles)
+        {
+            std::string ovErr;
+            if (!api.MergeFromJson(ov, &ovErr))
+            {
+                std::cerr << "ERROR: " << ovErr << "\n";
+                return 2;
+            }
+        }
+        // Scan live SDK C++ sources for any newly added DEFINE_*_SCRIPTFUNC_NAMED natives
+        if (!sdkSrcDir.empty())
+        {
+            api.LoadFromSdkSourceDir(sdkSrcDir);
         }
 
         // If `--level all` is set, check each level cleanly in isolation? No:

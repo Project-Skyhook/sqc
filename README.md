@@ -12,7 +12,14 @@ Compiles all ~924 active script units across all 3 VMs in **~0.4 seconds** witho
 - **CLIENT**: 1,028 native funcs, 40 native classes (1,145 methods), 2,245 constants, 13 native enums
 - **UI**: 840 native funcs, 1,805 constants
 
-To refresh the native API dumps after adding new bindings in `skyhook-sdk`:
+## Live SDK Native Scanning & Overlays
+
+You no longer need scratch copies of `script_api_*.json` when adding new SDK functions:
+
+- **Auto SDK C++ scan**: `skyhook-sqc` automatically scans sibling `skyhook-sdk/src` (or `--sdk-src <dir>`) for `DEFINE_(SHARED|SERVER|CLIENT|UI|UISERVER|ADMIN)_SCRIPTFUNC_NAMED*` registrations and merges them directly into the matching VM(s). Pass `--no-auto-sdk` to disable.
+- **JSON overlays**: Pass `--extra-api <file.json>` (repeatable) or drop `extra_api_{shared,server,client,ui}.json` in `api/` (or `platform/scripts/sqc_extra_api.json`) to layer custom natives without editing the base dumps.
+
+To refresh the base `r5apex.exe` API dumps:
 ```powershell
 F:\ApexSeason3\game\r5apex.exe -dumpscriptapi -windowed -w 1280 -h 720 -novid -multiple +sv_steam_transport 0 +mp_gamemode survival +launchplaylist survival_dev +map mp_rr_olympus
 Copy-Item F:\ApexSeason3\game\platform\script_api_*.json F:\ApexSeason3\skyhook-sqc\api\
@@ -54,6 +61,14 @@ F:\ApexSeason3\skyhook-sqc\bin\skyhook-sqc.exe --json --strict --file weapons/mp
 | `SQ301` | Error | Wrong argument count on native global function |
 | `SQ302` | Error | Wrong argument count on script function |
 | `SQ303` | Error | Wrong argument count on native entity method (e.g. 2-arg `CreateMimicPlayerDecoy` in S3) |
+| `SQ401` | Error | Type mismatch in variable/const/foreach initialization or assignment |
+| `SQ402` | Error | Argument type mismatch on native function, script function, entity method, or `array<T>` method |
+| `SQ403` | Error | Cannot use `void` expression as a value |
+| `SQ404` | Error | `void` function cannot return a value |
+| `SQ405` | Error | Return expression type mismatch (or missing return value in non-`void` function) |
+| `SQ406` | Error | Invalid operand types for arithmetic, unary, or bitwise operator |
+| `SQ407` | Error | Invalid index type for `array<T>`, `table<K, V>`, `string`, or `vector` |
+| `SQ408` | Error | Nullable (`T ornull` / `null`) passed or assigned where non-nullable `T` is expected (requires `expect T(...)`) |
 
 ## Building
 

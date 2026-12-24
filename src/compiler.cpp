@@ -24,6 +24,11 @@ namespace sqc
             return kBuiltins.count(s) > 0;
         }
 
+        bool IsCastBuiltin(const std::string& s)
+        {
+            return s == "int" || s == "float" || s == "string" || s == "bool" || s == "asset" || s == "entity";
+        }
+
         // Helper for parsing tokens inside a single ScriptUnit
         struct TokenCursor
         {
@@ -54,16 +59,35 @@ namespace sqc
             }
         };
 
+        std::string JoinTypeTokens(const std::vector<Token>& toks, size_t start, size_t end)
+        {
+            std::string out;
+            for (size_t k = start; k < end && k < toks.size(); ++k)
+            {
+                if (!out.empty())
+                {
+                    char prev = out.back();
+                    char next = toks[k].text.empty() ? ' ' : toks[k].text.front();
+                    bool needSpace = (std::isalnum((unsigned char)prev) || prev == '_' || prev == '>' || prev == ')' || prev == ',' || prev == ']') &&
+                                     (std::isalnum((unsigned char)next) || next == '_');
+                    if (needSpace) out.push_back(' ');
+                }
+                out += toks[k].text;
+            }
+            return out;
+        }
+
         // Non-destructive Respawn Squirrel type parser:
-        // Matches: [const] BaseType [ < Type, ... > ] [ functionref ( ... ) ] [ ornull ] [ & ]
-        // Note: handles >> splitting inside nested generics like array<array<int>>
+        // Matches: [const] BaseType [ < Type, ... > ] [ functionref ( ... ) ] [ ornull ] [ & ] [ [N] ]
+        // Preserves complete generic/ornull/functionref structure into TypeRef!
         bool TryScanType(
             const std::vector<Token>& toks,
             size_t& idx,
             const std::function<bool(const std::string&)>& isTypeName,
-            std::string* outBaseType = nullptr,
+            TypeRef* outType = nullptr,
             bool allowUnknownIdentAsType = false)
         {
+            size_t startPos = idx;
             size_t p = idx;
             auto peek = [&](size_t off = 0) -> const Token&
             {
@@ -73,7 +97,6 @@ namespace sqc
             // Optional leading `const`
             if (peek().kind == TokKind::KwConst)
             {
-                // Make sure it's not `const NAME = ...`
                 if (peek(1).kind == TokKind::Identifier &&
                     (isTypeName(peek(1).text) || allowUnknownIdentAsType) &&
                     peek(2).kind != TokKind::Assign)
@@ -88,7 +111,6 @@ namespace sqc
 
             if (peek().kind == TokKind::KwFunctionref)
             {
-                // bare `functionref` or `functionref( ... )`
                 ++p;
                 if (peek().kind == TokKind::LParen)
                 {
@@ -101,7 +123,7 @@ namespace sqc
                     }
                 }
                 if (peek().kind == TokKind::KwOrnull) ++p;
-                if (outBaseType) *outBaseType = "functionref";
+                if (outType) *outType = TypeRef::Parse(JoinTypeTokens(toks, startPos, p));
                 idx = p;
                 return true;
             }
@@ -110,7 +132,7 @@ namespace sqc
             {
                 ++p;
                 if (peek().kind == TokKind::KwOrnull) ++p;
-                if (outBaseType) *outBaseType = "structdef";
+                if (outType) *outType = TypeRef::Parse(JoinTypeTokens(toks, startPos, p));
                 idx = p;
                 return true;
             }
@@ -122,10 +144,9 @@ namespace sqc
             if (!isTypeName(base) && !allowUnknownIdentAsType)
                 return false;
 
-            std::string resultType = base;
             ++p;
 
-            // Optional generic arguments `< ... >` (only for array, table, Obfuscate, etc.)
+            // Optional generic arguments `< ... >` (only for array, table, Obfuscate, asset)
             if (peek().kind == TokKind::Lt &&
                 (base == "array" || base == "table" || base == "Obfuscate" || base == "asset"))
             {
@@ -151,7 +172,7 @@ namespace sqc
                     }
                     else if (k == TokKind::Semicolon || k == TokKind::LBrace || k == TokKind::RBrace)
                     {
-                        return false; // Not a valid generic type
+                        return false;
                     }
                     ++p;
                 }
@@ -159,7 +180,6 @@ namespace sqc
             }
 
             // Optional `&` reference, `ornull`, and fixed-size array brackets `[ expr ]` in any order
-            // Handles: `XPEventData[N]`, `ItemFlavor&[N]`, `PIPSlotState ornull[1]`, `entity ornull`
             for (;;)
             {
                 if (peek().kind == TokKind::BitAnd) { ++p; continue; }
@@ -177,7 +197,6 @@ namespace sqc
                         ++p;
                     }
                     if (bDepth > 0) return false;
-                    resultType = "array";
                     continue;
                 }
                 break;
@@ -186,7 +205,6 @@ namespace sqc
             // Optional `functionref( ... )` suffix (e.g. `void functionref( entity )`, `entity ornull functionref( ... )`)
             if (peek().kind == TokKind::KwFunctionref)
             {
-                resultType = "functionref";
                 ++p;
                 if (peek().kind == TokKind::LParen)
                 {
@@ -208,16 +226,14 @@ namespace sqc
                         else if (toks[p].kind == TokKind::RBracket) --bDepth;
                         ++p;
                     }
-                    resultType = "array";
                 }
             }
 
-            if (outBaseType) *outBaseType = resultType;
+            if (outType) *outType = TypeRef::Parse(JoinTypeTokens(toks, startPos, p));
             idx = p;
             return true;
         }
 
-        // Skip a balanced `{ ... }` block starting at `{`
         void SkipBraceBlock(const std::vector<Token>& toks, size_t& idx)
         {
             if (idx >= toks.size() || toks[idx].kind != TokKind::LBrace) return;
@@ -231,7 +247,6 @@ namespace sqc
             }
         }
 
-        // Skip a balanced `( ... )` group starting at `(`
         void SkipParenGroup(const std::vector<Token>& toks, size_t& idx)
         {
             if (idx >= toks.size() || toks[idx].kind != TokKind::LParen) return;
@@ -245,7 +260,7 @@ namespace sqc
             }
         }
 
-        // Count parameters in `( ... )` starting at `(`
+        // Parse parameter list `( ... )` extracting arity AND full parameter TypeRefs!
         void ScanFuncParamList(
             const std::vector<Token>& toks,
             size_t& idx,
@@ -253,9 +268,10 @@ namespace sqc
             int& minArgs,
             int& maxArgs,
             bool& variadic,
-            std::vector<std::pair<std::string, std::string>>* outParams = nullptr)
+            std::vector<ParamInfo>* outParams = nullptr)
         {
             minArgs = 0; maxArgs = 0; variadic = false;
+            if (outParams) outParams->clear();
             if (idx >= toks.size() || toks[idx].kind != TokKind::LParen) return;
             ++idx; // skip '('
 
@@ -270,15 +286,13 @@ namespace sqc
                     continue;
                 }
 
-                // Scan single parameter up to top-level ',' or ')'
                 size_t pStart = idx;
-                std::string pType = "var";
+                TypeRef pType = TypeRef::Var();
                 std::string pName;
                 bool hasDefault = false;
 
-                // Try parsing optional type followed by param name
                 size_t typeEnd = idx;
-                std::string scannedType;
+                TypeRef scannedType;
                 if (TryScanType(toks, typeEnd, isTypeName, &scannedType, /*allowUnknown=*/true) &&
                     typeEnd < toks.size() && toks[typeEnd].kind == TokKind::Identifier)
                 {
@@ -292,8 +306,6 @@ namespace sqc
                     ++idx;
                 }
 
-                // Advance to top-level ',' or ')', checking for '=' default value
-                // Track `< ... >` angle depth for default vector literals like `vector origin = <0,0,0>`!
                 int pDepth = 0, bDepth = 0, cDepth = 0, aDepth = 0;
                 while (idx < toks.size() && toks[idx].kind != TokKind::Eof)
                 {
@@ -318,8 +330,8 @@ namespace sqc
 
                 if (!hasDefault) ++minArgs;
                 if (!variadic) ++maxArgs;
-                if (outParams && !pName.empty())
-                    outParams->push_back({ pName, pType });
+                if (outParams)
+                    outParams->push_back({ pName, pType, hasDefault });
 
                 if (idx < toks.size() && toks[idx].kind == TokKind::Comma)
                     ++idx;
@@ -351,23 +363,153 @@ namespace sqc
         return false;
     }
 
-    std::string VMCompiler::ResolveTypedef(const ScriptUnit& unit, const std::string& typeName) const
+    bool VMCompiler::IsEnumTypeName(const ScriptUnit& unit, const std::string& name) const
     {
-        std::string cur = typeName;
+        return unit.fileEnums.count(name) || m_globalEnums.count(name) || m_api.enums.count(name);
+    }
+
+    TypeRef VMCompiler::ResolveType(const ScriptUnit& unit, const TypeRef& in) const
+    {
+        TypeRef cur = in;
         for (int i = 0; i < 8; ++i)
         {
-            if (auto it = unit.fileTypedefs.find(cur); it != unit.fileTypedefs.end()) { cur = it->second; continue; }
-            if (auto it = m_globalTypedefs.find(cur); it != m_globalTypedefs.end()) { cur = it->second; continue; }
-            break;
+            const TypeRef* alias = nullptr;
+            if (auto it = unit.fileTypedefs.find(cur.base); it != unit.fileTypedefs.end()) alias = &it->second;
+            else if (auto it2 = m_globalTypedefs.find(cur.base); it2 != m_globalTypedefs.end()) alias = &it2->second;
+            if (!alias) break;
+            bool wasOrnull = cur.isOrnull;
+            cur = *alias;
+            if (wasOrnull) cur.isOrnull = true;
         }
         return cur;
     }
 
+    AssignCheck VMCompiler::CheckAssignable(const ScriptUnit& unit, const TypeRef& expIn, const TypeRef& actIn) const
+    {
+        TypeRef exp = ResolveType(unit, expIn);
+        TypeRef act = ResolveType(unit, actIn);
+
+        // `void` expression can never be used as a value
+        if (act.IsVoid() && !exp.IsVoid())
+            return AssignCheck::VoidValue;
+
+        // `var` accepts or converts to anything (dynamic escape hatch)
+        if (exp.IsVar() || act.IsVar())
+            return AssignCheck::Ok;
+
+        // Unwrap Obfuscate<T> transparently when matching T
+        if (exp.base == "Obfuscate" && !exp.elemType.empty() && act.base != "Obfuscate")
+            return CheckAssignable(unit, TypeRef::Parse(exp.elemType), act);
+        if (act.base == "Obfuscate" && !act.elemType.empty() && exp.base != "Obfuscate")
+            return CheckAssignable(unit, exp, TypeRef::Parse(act.elemType));
+
+        // `null` literal check
+        if (act.IsNull())
+        {
+            // In Respawn Squirrel, `ornull`, `void` (e.g. `const void IN_SET = null`),
+            // `entity` / native classes, `array`, `table`, and `functionref` are reference types that accept `null`
+            if (exp.isOrnull || exp.IsNull() || exp.IsVoid() ||
+                exp.base == "entity" || m_api.classes.count(exp.base) > 0 ||
+                exp.base == "array" || exp.base == "table" ||
+                exp.isFuncRef || exp.base == "functionref")
+                return AssignCheck::Ok;
+            return AssignCheck::OrnullMismatch;
+        }
+
+        // Nullable `T ornull` cannot be assigned to non-nullable `T` without `expect T(...)`,
+        // EXCEPT `entity` / native classes which are inherently nullable in Respawn Squirrel.
+        if (act.isOrnull && !exp.isOrnull)
+        {
+            bool bothEntity = (exp.base == "entity" || m_api.classes.count(exp.base) > 0) &&
+                              (act.base == "entity" || m_api.classes.count(act.base) > 0);
+            if (!bothEntity)
+                return AssignCheck::OrnullMismatch;
+        }
+
+        // `functionref` compatibility
+        if (exp.isFuncRef || exp.base == "functionref")
+        {
+            if (act.isFuncRef || act.base == "functionref" || act.base == "closure")
+                return AssignCheck::Ok;
+            return AssignCheck::TypeMismatch;
+        }
+        if (act.isFuncRef || act.base == "functionref")
+        {
+            return (exp.isFuncRef || exp.base == "functionref") ? AssignCheck::Ok : AssignCheck::TypeMismatch;
+        }
+
+        // Enum <-> int <-> SettingsAssetGUID compatibility
+        bool expIsInt = (exp.base == "int" || exp.base == "SettingsAssetGUID" || IsEnumTypeName(unit, exp.base));
+        bool actIsInt = (act.base == "int" || act.base == "SettingsAssetGUID" || IsEnumTypeName(unit, act.base));
+        if (expIsInt && actIsInt)
+            return AssignCheck::Ok;
+
+        // `asset` implicitly converts to `string` in Respawn Squirrel
+        if (exp.base == "string" && act.base == "asset")
+            return AssignCheck::Ok;
+
+        // Respawn Squirrel allows implicit numeric conversion between `int` and `float`
+        // (e.g. `DebugDrawLine(..., rgb.x, ...)`, `RandomInt(rgb.x)`, `SetHealth(float)`).
+        if ((exp.base == "float" || expIsInt) && (act.base == "float" || actIsInt))
+            return AssignCheck::Ok;
+
+        // Untyped struct initializer literal `{ field = val, ... }` assigned to a known struct
+        if (act.base == "table" && (act.keyType.empty() || act.keyType == "var") &&
+            (act.valType.empty() || act.valType == "var") && FindStruct(unit, exp.base) != nullptr)
+            return AssignCheck::Ok;
+
+        // Entity & native class hierarchy
+        bool expIsEnt = (exp.base == "entity" || m_api.classes.count(exp.base) > 0);
+        bool actIsEnt = (act.base == "entity" || m_api.classes.count(act.base) > 0);
+        if (expIsEnt && actIsEnt)
+        {
+            if (exp.base == "entity" || act.base == "entity" ||
+                m_api.IsClassDerivedFrom(act.base, exp.base) ||
+                m_api.IsClassDerivedFrom(exp.base, act.base))
+                return AssignCheck::Ok;
+            return AssignCheck::TypeMismatch;
+        }
+
+        // Generic containers: array<T>
+        if (exp.base == "array" && act.base == "array")
+        {
+            if (exp.elemType.empty() || exp.elemType == "var" || act.elemType.empty() || act.elemType == "var")
+                return AssignCheck::Ok;
+            return CheckAssignable(unit, TypeRef::Parse(exp.elemType), TypeRef::Parse(act.elemType));
+        }
+
+        // Generic containers: table<K, V>
+        if (exp.base == "table" && act.base == "table")
+        {
+            if (!exp.keyType.empty() && exp.keyType != "var" && !act.keyType.empty() && act.keyType != "var")
+            {
+                auto kc = CheckAssignable(unit, TypeRef::Parse(exp.keyType), TypeRef::Parse(act.keyType));
+                if (kc != AssignCheck::Ok) return kc;
+            }
+            if (!exp.valType.empty() && exp.valType != "var" && !act.valType.empty() && act.valType != "var")
+            {
+                auto vc = CheckAssignable(unit, TypeRef::Parse(exp.valType), TypeRef::Parse(act.valType));
+                if (vc != AssignCheck::Ok) return vc;
+            }
+            return AssignCheck::Ok;
+        }
+
+        // `structdef` accepts any struct
+        if (exp.base == "structdef" && FindStruct(unit, act.base) != nullptr)
+            return AssignCheck::Ok;
+
+        // Exact base type match
+        if (exp.base == act.base)
+            return AssignCheck::Ok;
+
+        return AssignCheck::TypeMismatch;
+    }
+
     const StructInfo* VMCompiler::FindStruct(const ScriptUnit& unit, const std::string& name) const
     {
-        std::string resolved = ResolveTypedef(unit, name);
-        if (auto it = unit.fileStructs.find(resolved); it != unit.fileStructs.end()) return &it->second;
-        if (auto it = m_globalStructs.find(resolved); it != m_globalStructs.end()) return &it->second;
+        TypeRef r = ResolveType(unit, TypeRef::Simple(name));
+        if (auto it = unit.fileStructs.find(r.base); it != unit.fileStructs.end()) return &it->second;
+        if (auto it = m_globalStructs.find(r.base); it != m_globalStructs.end()) return &it->second;
         return nullptr;
     }
 
@@ -431,7 +573,7 @@ namespace sqc
                     {
                         std::string fname = toks[i].text;
                         ++i;
-                        si.fields[fname] = nested.name;
+                        si.fields[fname] = TypeRef::Simple(nested.name);
                         unit.fileStructs[nested.name] = std::move(nested);
                     }
                     continue;
@@ -439,7 +581,7 @@ namespace sqc
 
                 // Typed struct field: `<Type> fieldName [ = defaultExpr ]`
                 size_t tEnd = i;
-                std::string fType;
+                TypeRef fType;
                 if (TryScanType(toks, tEnd, isType, &fType, /*allowUnknown=*/true) &&
                     tEnd < toks.size() && toks[tEnd].kind == TokKind::Identifier)
                 {
@@ -447,14 +589,12 @@ namespace sqc
                     si.fields[fName] = fType;
                     i = tEnd + 1;
 
-                    // Optional default initializer (`= ...`), comma or semicolon terminates field
                     while (i < toks.size() && toks[i].kind != TokKind::RBrace && toks[i].kind != TokKind::Eof)
                     {
                         if (toks[i].kind == TokKind::Semicolon || toks[i].kind == TokKind::Comma) { ++i; break; }
                         if (toks[i].kind == TokKind::Assign)
                         {
                             ++i;
-                            // Skip default initializer up to newline/semicolon/comma/closing brace (respecting nesting)
                             int pd = 0, bd = 0, cd = 0;
                             while (i < toks.size() && toks[i].kind != TokKind::Eof)
                             {
@@ -484,7 +624,6 @@ namespace sqc
                     continue;
                 }
 
-                // Untyped field or unknown line inside struct
                 if (toks[i].kind == TokKind::LBrace) { SkipBraceBlock(toks, i); continue; }
                 ++i;
             }
@@ -493,9 +632,6 @@ namespace sqc
 
         auto scanClassRegistrationBody = [&](size_t bodyStart, size_t bodyEnd)
         {
-            // Scan inside CodeCallback_RegisterClass_<Class> for:
-            //   ClassName.field <- expr
-            //   function ClassName::Method( ... )
             for (size_t k = bodyStart; k < bodyEnd; ++k)
             {
                 if (toks[k].kind == TokKind::KwFunction &&
@@ -513,6 +649,7 @@ namespace sqc
                         FuncSig msig;
                         msig.name = mname;
                         msig.returnType = "var";
+                        msig.parsedReturnType = TypeRef::Var();
                         msig.definedFile = unit.relPath;
                         msig.definedLine = toks[k + 3].line;
                         size_t pIdx = k + 4;
@@ -521,9 +658,10 @@ namespace sqc
                             msig.minArgs = 1;
                             msig.maxArgs = INT_MAX;
                             msig.variadic = true;
+                            msig.skipParamTypes = true;
                         }
                         else if (pIdx < bodyEnd && toks[pIdx].kind == TokKind::LParen)
-                            ScanFuncParamList(toks, pIdx, isType, msig.minArgs, msig.maxArgs, msig.variadic);
+                            ScanFuncParamList(toks, pIdx, isType, msig.minArgs, msig.maxArgs, msig.variadic, &msig.params);
                         else
                             msig.unknownArity = true;
                         cls.methods[mname] = std::move(msig);
@@ -541,17 +679,46 @@ namespace sqc
                     {
                         auto& cls = m_api.classes[cname];
                         cls.scriptFields.insert(fname);
-                        // Also add as method alias if assigned from another method or function (e.g. CBaseEntity.__KeyValueFromString <- CBaseEntity.SetValueForKey)
                         FuncSig msig;
                         msig.name = fname;
                         msig.returnType = "var";
+                        msig.parsedReturnType = TypeRef::Var();
                         msig.variadic = true;
                         msig.unknownArity = true;
+                        msig.skipParamTypes = true;
                         msig.maxArgs = INT_MAX;
                         if (cls.methods.find(fname) == cls.methods.end())
                             cls.methods[fname] = std::move(msig);
                     }
                 }
+            }
+        };
+
+        auto guessConstLiteralType = [&](size_t exprStart) -> TypeRef
+        {
+            if (exprStart >= toks.size()) return TypeRef::Var();
+            size_t k = exprStart;
+            if (toks[k].kind == TokKind::Minus || toks[k].kind == TokKind::Plus) ++k;
+            if (k >= toks.size()) return TypeRef::Var();
+            switch (toks[k].kind)
+            {
+            case TokKind::IntLit:
+            case TokKind::CharLit:
+                // Only infer int if next token isn't float arithmetic
+                if (k + 1 < toks.size() && (toks[k + 1].kind == TokKind::Slash || toks[k + 1].kind == TokKind::Star))
+                    return TypeRef::Var();
+                return TypeRef::Simple("int");
+            case TokKind::FloatLit:
+                return TypeRef::Simple("float");
+            case TokKind::StringLit:
+                return TypeRef::Simple("string");
+            case TokKind::AssetLit:
+                return TypeRef::Simple("asset");
+            case TokKind::KwTrue:
+            case TokKind::KwFalse:
+                return TypeRef::Simple("bool");
+            default:
+                return TypeRef::Var();
             }
         };
 
@@ -578,7 +745,6 @@ namespace sqc
                     int fnLine = toks[i].line;
                     ++i;
 
-                    // Handle `function Class::Method(...)`
                     if (i < toks.size() && toks[i].kind == TokKind::DoubleColon &&
                         i + 1 < toks.size() && toks[i + 1].kind == TokKind::Identifier)
                     {
@@ -589,31 +755,30 @@ namespace sqc
                         FuncSig msig;
                         msig.name = mname;
                         msig.returnType = "var";
+                        msig.parsedReturnType = TypeRef::Var();
                         msig.definedFile = unit.relPath;
                         msig.definedLine = fnLine;
                         if (i < toks.size() && toks[i].kind == TokKind::LParen)
-                            ScanFuncParamList(toks, i, isType, msig.minArgs, msig.maxArgs, msig.variadic);
+                            ScanFuncParamList(toks, i, isType, msig.minArgs, msig.maxArgs, msig.variadic, &msig.params);
                         cls.methods[mname] = std::move(msig);
                         if (i < toks.size() && toks[i].kind == TokKind::LBrace) SkipBraceBlock(toks, i);
                         continue;
                     }
 
-                    // Forward declaration: `global function Foo` (NOT followed by `(`)
                     if (isGlobal && (i >= toks.size() || toks[i].kind != TokKind::LParen))
                     {
                         unit.declaredGlobalFuncs[fnName] = fnLine;
                         continue;
                     }
 
-                    // Untyped function definition: `function Foo( ... ) { ... }`
                     FuncSig sig;
                     sig.name = fnName;
                     sig.returnType = "var";
+                    sig.parsedReturnType = TypeRef::Var();
                     sig.definedFile = unit.relPath;
                     sig.definedLine = fnLine;
                     if (i < toks.size() && toks[i].kind == TokKind::LParen)
-                        ScanFuncParamList(toks, i, isType, sig.minArgs, sig.maxArgs, sig.variadic);
-                    // Optional capture list `: ( ... )`
+                        ScanFuncParamList(toks, i, isType, sig.minArgs, sig.maxArgs, sig.variadic, &sig.params);
                     if (i < toks.size() && toks[i].kind == TokKind::Colon)
                     {
                         ++i;
@@ -675,11 +840,11 @@ namespace sqc
                         ++i;
                         std::string sType = si.name;
                         unit.fileStructs[sType] = si;
-                        unit.fileVars[varName] = sType;
+                        unit.fileVars[varName] = TypeRef::Simple(sType);
                         if (isGlobal)
                         {
                             m_globalStructs[sType] = std::move(si);
-                            m_globalVars[varName] = sType;
+                            m_globalVars[varName] = TypeRef::Simple(sType);
                         }
                     }
                     continue;
@@ -711,7 +876,6 @@ namespace sqc
                             {
                                 ei.members.insert(toks[i].text);
                                 ++i;
-                                // Optional `= expr`
                                 if (i < toks.size() && toks[i].kind == TokKind::Assign)
                                 {
                                     ++i;
@@ -722,7 +886,6 @@ namespace sqc
                                         if (pd == 0 && (k == TokKind::Comma || k == TokKind::RBrace || k == TokKind::Semicolon)) break;
                                         if (pd == 0 && toks[i].precededByNewline && toks[i].kind == TokKind::Identifier)
                                         {
-                                            // Check if previous token ended the value expr
                                             TokKind pk = toks[i - 1].kind;
                                             if (pk == TokKind::IntLit || pk == TokKind::Identifier || pk == TokKind::RParen)
                                                 break;
@@ -757,7 +920,7 @@ namespace sqc
                 {
                     std::string alias = toks[i].text;
                     ++i;
-                    std::string target = "var";
+                    TypeRef target = TypeRef::Var();
                     size_t tEnd = i;
                     if (TryScanType(toks, tEnd, isType, &target, /*allowUnknown=*/true))
                         i = tEnd;
@@ -771,36 +934,56 @@ namespace sqc
                 }
             }
 
-            // `const [Type] Name = expr`
+            // `const [Type | struct { ... }] Name = expr`
             if (toks[i].kind == TokKind::KwConst)
             {
                 ++i;
-                std::string cType = "var";
+                TypeRef cType = TypeRef::Var();
                 std::string cName;
-                size_t tEnd = i;
-                std::string scanned;
-                if (TryScanType(toks, tEnd, isType, &scanned, /*allowUnknown=*/true) &&
-                    tEnd < toks.size() && toks[tEnd].kind == TokKind::Identifier)
+                if (i < toks.size() && toks[i].kind == TokKind::KwStruct)
                 {
-                    cType = scanned;
-                    cName = toks[tEnd].text;
-                    i = tEnd + 1;
-                }
-                else if (i < toks.size() && toks[i].kind == TokKind::Identifier)
-                {
-                    cName = toks[i].text;
                     ++i;
+                    if (i < toks.size() && toks[i].kind == TokKind::LBrace)
+                    {
+                        StructInfo si;
+                        si.name = "$anon_" + std::to_string(++m_anonStructCounter);
+                        si.isGlobal = isGlobal;
+                        si.definedFile = unit.relPath;
+                        si.definedLine = toks[i].line;
+                        parseStructBody(si, parseStructBody);
+                        cType = TypeRef::Simple(si.name);
+                        unit.fileStructs[si.name] = si;
+                        if (isGlobal) m_globalStructs[si.name] = std::move(si);
+                    }
+                    if (i < toks.size() && toks[i].kind == TokKind::Identifier)
+                    {
+                        cName = toks[i].text;
+                        ++i;
+                    }
+                }
+                else
+                {
+                    size_t tEnd = i;
+                    TypeRef scanned;
+                    if (TryScanType(toks, tEnd, isType, &scanned, /*allowUnknown=*/true) &&
+                        tEnd < toks.size() && toks[tEnd].kind == TokKind::Identifier)
+                    {
+                        cType = scanned;
+                        cName = toks[tEnd].text;
+                        i = tEnd + 1;
+                    }
+                    else if (i < toks.size() && toks[i].kind == TokKind::Identifier)
+                    {
+                        cName = toks[i].text;
+                        ++i;
+                    }
                 }
 
-                if (!cName.empty())
-                {
-                    unit.fileConsts[cName] = cType;
-                    if (isGlobal) m_globalConsts[cName] = cType;
-                }
-                // Skip initializer expression
                 if (i < toks.size() && toks[i].kind == TokKind::Assign)
                 {
                     ++i;
+                    if (cType.IsVar())
+                        cType = guessConstLiteralType(i);
                     int pd = 0, bd = 0, cd = 0;
                     while (i < toks.size() && toks[i].kind != TokKind::Eof)
                     {
@@ -827,6 +1010,11 @@ namespace sqc
                         ++i;
                     }
                 }
+                if (!cName.empty())
+                {
+                    unit.fileConsts[cName] = cType;
+                    if (isGlobal) m_globalConsts[cName] = cType;
+                }
                 continue;
             }
 
@@ -838,19 +1026,17 @@ namespace sqc
                 {
                     std::string cname = toks[i].text;
                     ++i;
-                    unit.fileVars[cname] = "class";
-                    if (isGlobal) m_globalVars[cname] = "class";
+                    unit.fileVars[cname] = TypeRef::Simple("class");
+                    if (isGlobal) m_globalVars[cname] = TypeRef::Simple("class");
                     if (i < toks.size() && toks[i].kind == TokKind::KwExtends) { ++i; if (i < toks.size()) ++i; }
                     if (i < toks.size() && toks[i].kind == TokKind::LBrace) SkipBraceBlock(toks, i);
                     continue;
                 }
             }
 
-            // Typed function OR typed top-level variable declaration:
-            // `<Type> function Name( ... ) { ... }`
-            // `<Type> varName [= ...]`
+            // Typed function OR typed top-level variable declaration
             size_t tEnd = i;
-            std::string retType;
+            TypeRef retType;
             if (TryScanType(toks, tEnd, isType, &retType, /*allowUnknown=*/true))
             {
                 if (tEnd < toks.size() && toks[tEnd].kind == TokKind::KwFunction &&
@@ -862,11 +1048,13 @@ namespace sqc
 
                     FuncSig sig;
                     sig.name = fnName;
-                    sig.returnType = retType;
+                    sig.returnType = unit.isUntyped ? "var" : retType.ToString();
+                    sig.parsedReturnType = unit.isUntyped ? TypeRef::Var() : retType;
+                    sig.skipParamTypes = unit.isUntyped;
                     sig.definedFile = unit.relPath;
                     sig.definedLine = fnLine;
                     if (i < toks.size() && toks[i].kind == TokKind::LParen)
-                        ScanFuncParamList(toks, i, isType, sig.minArgs, sig.maxArgs, sig.variadic);
+                        ScanFuncParamList(toks, i, isType, sig.minArgs, sig.maxArgs, sig.variadic, &sig.params);
                     if (i < toks.size() && toks[i].kind == TokKind::Colon)
                     {
                         ++i;
@@ -883,6 +1071,10 @@ namespace sqc
 
                     bool exportFn = isGlobal || unit.globalizeAll || unit.globalizeTyped ||
                                     unit.declaredGlobalFuncs.count(fnName) > 0;
+                    // Resolve any file-local typedefs inside signature before exporting globally
+                    sig.parsedReturnType = ResolveType(unit, sig.parsedReturnType);
+                    for (auto& pi : sig.params)
+                        pi.type = ResolveType(unit, pi.type);
                     unit.fileFuncs[fnName] = sig;
                     if (exportFn)
                         m_globalFuncs[fnName] = std::move(sig);
@@ -895,7 +1087,6 @@ namespace sqc
                     unit.fileVars[vName] = retType;
                     if (isGlobal) m_globalVars[vName] = retType;
                     i = tEnd + 1;
-                    // Skip optional `= expr`
                     if (i < toks.size() && (toks[i].kind == TokKind::Assign || toks[i].kind == TokKind::NewSlot))
                     {
                         ++i;
@@ -927,25 +1118,24 @@ namespace sqc
                 }
             }
 
-            // Untyped top-level `global name = ...` or `local name = ...` or `name <- ...`
             if (toks[i].kind == TokKind::KwLocal && i + 1 < toks.size() && toks[i + 1].kind == TokKind::Identifier)
             {
-                unit.fileVars[toks[i + 1].text] = "var";
+                unit.fileVars[toks[i + 1].text] = TypeRef::Var();
                 i += 2;
                 continue;
             }
             if (isGlobal && toks[i].kind == TokKind::Identifier)
             {
                 std::string vName = toks[i].text;
-                unit.fileVars[vName] = "var";
-                m_globalVars[vName] = "var";
+                unit.fileVars[vName] = TypeRef::Var();
+                m_globalVars[vName] = TypeRef::Var();
                 ++i;
                 continue;
             }
             if (toks[i].kind == TokKind::Identifier && i + 1 < toks.size() && toks[i + 1].kind == TokKind::NewSlot)
             {
-                unit.fileVars[toks[i].text] = "var";
-                m_globalVars[toks[i].text] = "var";
+                unit.fileVars[toks[i].text] = TypeRef::Var();
+                m_globalVars[toks[i].text] = TypeRef::Var();
                 i += 2;
                 continue;
             }
@@ -956,13 +1146,13 @@ namespace sqc
     }
 
     // =========================================================================
-    // Pass 2: Full Recursive-Descent Parser + Semantic Checker
+    // Pass 2: Full Recursive-Descent Parser + Semantic & Type Checker
     // =========================================================================
     namespace
     {
         struct ExprResult
         {
-            std::string type = "var";
+            TypeRef type = TypeRef::Var();
             std::string symbolName; // non-empty if expression is a bare identifier
             bool isEnumType = false;
             bool isClassType = false;
@@ -970,7 +1160,9 @@ namespace sqc
 
         struct Scope
         {
-            std::unordered_map<std::string, std::string> locals;
+            std::unordered_map<std::string, TypeRef> locals;
+            // Tracks whether a local was explicitly typed (`int x`) vs inferred (`local x = 1`)
+            std::unordered_set<std::string> explicitlyTyped;
         };
     }
 
@@ -979,6 +1171,7 @@ namespace sqc
         const auto& toks = unit.tokens;
         TokenCursor cur{ toks, 0 };
         std::vector<Scope> scopes;
+        std::vector<TypeRef> funcRetStack;
         int errorCountForFile = 0;
         int parenNestDepth = 0;
         int assertSuppressDepth = 0;
@@ -986,7 +1179,6 @@ namespace sqc
 
         auto emitDiag = [&](Severity sev, const char* code, const Token& tok, const std::string& msg)
         {
-            // When DEVELOPER == 0, Respawn's sqcompiler strips Assert(...) bodies before semantic checks
             if (assertSuppressDepth > 0 && code[2] >= '2')
                 return;
             if (sev == Severity::Error && ++errorCountForFile > kMaxErrorsPerFile)
@@ -994,9 +1186,34 @@ namespace sqc
             diagnostics.push_back({ sev, code, m_vm, unit.relPath, tok.line, tok.col, msg });
         };
 
+        auto emitTypeCheck = [&](const Token& tok, const TypeRef& expected, const TypeRef& actual,
+                                 const char* mismatchCode, const std::string& context)
+        {
+            if (unit.isUntyped) return;
+            AssignCheck chk = CheckAssignable(unit, expected, actual);
+            if (chk == AssignCheck::Ok) return;
+            if (chk == AssignCheck::VoidValue)
+            {
+                emitDiag(Severity::Error, "SQ403", tok,
+                    "Cannot use 'void' expression as a value in " + context);
+            }
+            else if (chk == AssignCheck::OrnullMismatch)
+            {
+                emitDiag(Severity::Error, "SQ408", tok,
+                    "Cannot pass/assign nullable '" + actual.ToString() + "' to non-nullable '" +
+                    expected.ToString() + "' in " + context);
+            }
+            else
+            {
+                emitDiag(Severity::Error, mismatchCode, tok,
+                    "Type mismatch in " + context + ": got '" + actual.ToString() +
+                    "', expected '" + expected.ToString() + "'");
+            }
+        };
+
         auto isType = [&](const std::string& s) -> bool { return IsKnownTypeName(unit, s); };
 
-        auto lookupLocal = [&](const std::string& name) -> const std::string*
+        auto lookupLocal = [&](const std::string& name) -> const TypeRef*
         {
             for (auto it = scopes.rbegin(); it != scopes.rend(); ++it)
             {
@@ -1006,25 +1223,55 @@ namespace sqc
             return nullptr;
         };
 
-        auto declareLocal = [&](const std::string& name, const std::string& type)
+        auto isLocalExplicitlyTyped = [&](const std::string& name) -> bool
         {
-            if (!scopes.empty())
-                scopes.back().locals[name] = type;
+            for (auto it = scopes.rbegin(); it != scopes.rend(); ++it)
+            {
+                if (it->locals.count(name))
+                    return it->explicitlyTyped.count(name) > 0;
+            }
+            return false;
         };
 
-        auto resolveVarType = [&](const std::string& name) -> std::string
+        auto declareLocal = [&](const std::string& name, const TypeRef& type, bool explicitType = false)
         {
-            if (const std::string* lt = lookupLocal(name)) return *lt;
+            if (!scopes.empty())
+            {
+                scopes.back().locals[name] = type;
+                if (explicitType && !type.IsVar())
+                    scopes.back().explicitlyTyped.insert(name);
+            }
+        };
+
+        auto resolveVarType = [&](const std::string& name) -> TypeRef
+        {
+            if (const TypeRef* lt = lookupLocal(name)) return *lt;
             if (auto it = unit.fileVars.find(name); it != unit.fileVars.end()) return it->second;
             if (auto it = unit.fileConsts.find(name); it != unit.fileConsts.end()) return it->second;
             if (auto it = m_globalVars.find(name); it != m_globalVars.end()) return it->second;
             if (auto it = m_globalConsts.find(name); it != m_globalConsts.end()) return it->second;
-            if (auto it = m_api.constants.find(name); it != m_api.constants.end()) return it->second;
-            if (auto it = m_api.rootGlobals.find(name); it != m_api.rootGlobals.end()) return it->second;
-            return "var";
+            if (auto it = m_api.constants.find(name); it != m_api.constants.end()) return TypeRef::Parse(it->second);
+            if (auto it = m_api.rootGlobals.find(name); it != m_api.rootGlobals.end())
+            {
+                if (it->second == "table" || it->second == "array" || it->second == "string" || it->second == "int" || it->second == "float")
+                    return TypeRef::Simple(it->second);
+            }
+            return TypeRef::Var();
         };
 
-        // Forward declarations via recursive lambdas
+        auto isNumeric = [&](const TypeRef& t) -> bool
+        {
+            TypeRef r = ResolveType(unit, t);
+            return r.base == "int" || r.base == "float" || r.base == "SettingsAssetGUID" || IsEnumTypeName(unit, r.base);
+        };
+
+        auto isIntLike = [&](const TypeRef& t) -> bool
+        {
+            TypeRef r = ResolveType(unit, t);
+            return r.base == "int" || r.base == "SettingsAssetGUID" || IsEnumTypeName(unit, r.base);
+        };
+
+        // Forward declarations
         std::function<void()> parseStmt;
         std::function<void()> parseBlock;
         std::function<ExprResult(int, bool)> parseExpr;
@@ -1032,13 +1279,14 @@ namespace sqc
         std::function<ExprResult()> parsePostfix;
         std::function<ExprResult()> parsePrimary;
 
-        auto parseCallArgs = [&](std::vector<ExprResult>& argTypes, bool isAssertCall = false)
+        auto parseCallArgs = [&](std::vector<ExprResult>& argTypes, std::vector<Token>& argToks, bool isAssertCall = false)
         {
             cur.Match(TokKind::LParen);
             ++parenNestDepth;
             if (isAssertCall && !devMode) ++assertSuppressDepth;
             while (!cur.AtEnd() && !cur.Check(TokKind::RParen))
             {
+                argToks.push_back(cur.Peek());
                 argTypes.push_back(parseExpr(0, false));
                 if (!cur.Match(TokKind::Comma)) break;
             }
@@ -1050,17 +1298,44 @@ namespace sqc
             }
         };
 
-        auto checkDirectCallArity = [&](const std::string& name, const Token& nameTok, int argCount)
+        auto checkCallArgTypes = [&](const FuncSig& sig, const std::string& displayName,
+                                     const std::vector<ExprResult>& args, const std::vector<Token>& argToks)
         {
-            // Skip if shadowed by local variable or struct/class constructor
+            if (unit.isUntyped || sig.skipParamTypes || sig.unknownArity) return;
+            size_t count = std::min(args.size(), sig.params.size());
+            for (size_t k = 0; k < count; ++k)
+            {
+                const ParamInfo& pi = sig.params[k];
+                const Token& tok = (k < argToks.size()) ? argToks[k] : cur.Prev();
+                std::string ctx = "argument " + std::to_string(k + 1) +
+                    (pi.name.empty() ? "" : (" ('" + pi.name + "')")) + " of '" + displayName + "'";
+                emitTypeCheck(tok, pi.type, args[k].type, "SQ402", ctx);
+            }
+            // Still verify trailing variadic arguments are not `void`
+            for (size_t k = count; k < args.size(); ++k)
+            {
+                if (args[k].type.IsVoid())
+                {
+                    const Token& tok = (k < argToks.size()) ? argToks[k] : cur.Prev();
+                    emitDiag(Severity::Error, "SQ403", tok,
+                        "Cannot pass 'void' expression as argument " + std::to_string(k + 1) + " of '" + displayName + "'");
+                }
+            }
+        };
+
+        auto checkDirectCall = [&](const std::string& name, const Token& nameTok,
+                                   const std::vector<ExprResult>& args, const std::vector<Token>& argToks)
+        {
+            if (IsCastBuiltin(name)) return;
             if (lookupLocal(name) != nullptr) return;
             if (FindStruct(unit, name) != nullptr || m_api.classes.count(name)) return;
             if (unit.fileVars.count(name) || m_globalVars.count(name)) return;
 
             const FuncSig* sig = FindFunction(unit, name);
-            if (!sig || sig->unknownArity) return;
+            if (!sig) return;
 
-            if (argCount < sig->minArgs || (!sig->variadic && argCount > sig->maxArgs))
+            int argCount = (int)args.size();
+            if (!sig->unknownArity && (argCount < sig->minArgs || (!sig->variadic && argCount > sig->maxArgs)))
             {
                 std::string expected = sig->variadic
                     ? ("at least " + std::to_string(sig->minArgs))
@@ -1069,34 +1344,118 @@ namespace sqc
                         : (std::to_string(sig->minArgs) + ".." + std::to_string(sig->maxArgs)));
                 emitDiag(Severity::Error, sig->isNative ? "SQ301" : "SQ302", nameTok,
                     "Wrong number of arguments to '" + name + "': got " + std::to_string(argCount) + ", expected " + expected);
+                return;
             }
+            checkCallArgTypes(*sig, name, args, argToks);
         };
 
-        auto checkMethodCall = [&](const ExprResult& base, const Token& memberTok, int argCount)
+        auto checkMethodCall = [&](const ExprResult& base, const Token& memberTok,
+                                   const std::vector<ExprResult>& args, const std::vector<Token>& argToks) -> TypeRef
         {
             const std::string& mname = memberTok.text;
-            std::string bType = ResolveTypedef(unit, base.type);
+            TypeRef bResolved = ResolveType(unit, base.type);
+            const std::string& bType = bResolved.base;
+            int argCount = (int)args.size();
 
-            // UI VM has no entity classes registered; entity calls in shared scripts are runtime-only
-            if (m_api.classes.empty()) return;
+            // 1. Built-in container/primitive delegate methods (with return & arg type inference!)
+            if (bType == "array")
+            {
+                TypeRef elemT = bResolved.elemType.empty() ? TypeRef::Var() : TypeRef::Parse(bResolved.elemType);
+                if (mname == "len") return TypeRef::Simple("int");
+                if (mname == "isEmpty") return TypeRef::Simple("bool");
+                if (mname == "pop" || mname == "top" || mname == "getrandom") return elemT;
+                if (mname == "slice" || mname == "clone" || mname == "filter" || mname == "reverse") return bResolved;
+                if (mname == "append" || mname == "push" || mname == "removebyvalue" || mname == "fastremovebyvalue")
+                {
+                    if (!args.empty())
+                        emitTypeCheck(argToks[0], elemT, args[0].type, "SQ402", "argument 1 of 'array." + mname + "'");
+                    return TypeRef::Simple("void");
+                }
+                if (mname == "insert")
+                {
+                    if (args.size() >= 1)
+                        emitTypeCheck(argToks[0], TypeRef::Simple("int"), args[0].type, "SQ402", "index argument of 'array.insert'");
+                    if (args.size() >= 2)
+                        emitTypeCheck(argToks[1], elemT, args[1].type, "SQ402", "value argument of 'array.insert'");
+                    return TypeRef::Simple("void");
+                }
+                if (mname == "contains")
+                {
+                    if (!args.empty())
+                        emitTypeCheck(argToks[0], elemT, args[0].type, "SQ402", "argument 1 of 'array.contains'");
+                    return TypeRef::Simple("bool");
+                }
+                if (mname == "find")
+                {
+                    if (!args.empty())
+                        emitTypeCheck(argToks[0], elemT, args[0].type, "SQ402", "argument 1 of 'array.find'");
+                    return TypeRef::Simple("int");
+                }
+                if (mname == "remove" || mname == "fastremove")
+                {
+                    if (!args.empty())
+                        emitTypeCheck(argToks[0], TypeRef::Simple("int"), args[0].type, "SQ402", "index argument of 'array." + mname + "'");
+                    return elemT;
+                }
+                if (mname == "resize")
+                {
+                    if (!args.empty())
+                        emitTypeCheck(argToks[0], TypeRef::Simple("int"), args[0].type, "SQ402", "size argument of 'array.resize'");
+                    return TypeRef::Simple("void");
+                }
+                if (mname == "clear" || mname == "sort" || mname == "randomize" || mname == "extend")
+                    return TypeRef::Simple("void");
+                return TypeRef::Var();
+            }
+            if (bType == "string")
+            {
+                if (mname == "len" || mname == "tointeger" || mname == "find") return TypeRef::Simple("int");
+                if (mname == "tofloat") return TypeRef::Simple("float");
+                if (mname == "tolower" || mname == "toupper" || mname == "slice" || mname == "tostring" ||
+                    mname == "strip" || mname == "lstrip" || mname == "rstrip") return TypeRef::Simple("string");
+                if (mname == "split") return TypeRef::ArrayOf("string");
+                return TypeRef::Var();
+            }
+            if (bType == "table")
+            {
+                if (mname == "len") return TypeRef::Simple("int");
+                if (mname == "rawin") return TypeRef::Simple("bool");
+                if (mname == "keys") return TypeRef::ArrayOf(bResolved.keyType.empty() ? "var" : bResolved.keyType);
+                if (mname == "values") return TypeRef::ArrayOf(bResolved.valType.empty() ? "var" : bResolved.valType);
+                return TypeRef::Var();
+            }
+            if (bType == "vector")
+            {
+                if (mname == "Length" || mname == "LengthSqr" || mname == "Length2D" || mname == "Length2DSqr" || mname == "Dot")
+                    return TypeRef::Simple("float");
+                if (mname == "Norm" || mname == "Cross") return TypeRef::Simple("vector");
+                if (mname == "tostring") return TypeRef::Simple("string");
+                return TypeRef::Var();
+            }
+            if (bType == "int" || bType == "float")
+            {
+                if (mname == "tofloat") return TypeRef::Simple("float");
+                if (mname == "tointeger") return TypeRef::Simple("int");
+                if (mname == "tostring" || mname == "tochar") return TypeRef::Simple("string");
+                return TypeRef::Var();
+            }
 
-            // Check native entity / specific class method calls
+            // 2. Native entity / class method calls
+            if (m_api.classes.empty()) return TypeRef::Var();
             bool isEntityLike = (bType == "entity" || m_api.classes.count(bType) > 0);
-            if (!isEntityLike) return;
+            if (!isEntityLike) return TypeRef::Var();
 
-            // Specific native class?
             if (bType != "entity" && m_api.classes.count(bType))
             {
                 const FuncSig* msig = m_api.FindClassMethod(bType, mname);
                 if (!msig)
                 {
-                    // Check if it's a script-added field or universal entity method
                     if (!m_api.HasAnyEntityMethod(mname))
                     {
                         emitDiag(Severity::Error, "SQ205", memberTok,
                             "Native class '" + bType + "' has no method '" + mname + "' in " + VMName(m_vm) + " VM");
                     }
-                    return;
+                    return TypeRef::Var();
                 }
                 if (!msig->unknownArity && (argCount < msig->minArgs || (!msig->variadic && argCount > msig->maxArgs)))
                 {
@@ -1108,45 +1467,48 @@ namespace sqc
                     emitDiag(Severity::Error, "SQ303", memberTok,
                         "Wrong number of arguments to '" + bType + "." + mname + "': got " + std::to_string(argCount) + ", expected " + expected);
                 }
-                return;
+                else
+                {
+                    checkCallArgTypes(*msig, bType + "." + mname, args, argToks);
+                }
+                return msig->parsedReturnType;
             }
 
-            // Generic `entity` receiver: check against union of all native/script entity classes in this VM!
+            // Generic `entity` receiver: check union of all entity classes in this VM
             auto it = m_api.allEntityMethods.find(mname);
             if (it == m_api.allEntityMethods.end())
             {
-                // Allow standard Squirrel object methods & script fields
                 static const std::unordered_set<std::string> kObjBuiltins = {
                     "weakref", "tostring", "getclass", "rawin", "rawget", "rawset", "IsValidInternal",
                     "useFunction", "EndSignal", "WaitSignal", "Signal"
                 };
-                if (kObjBuiltins.count(mname)) return;
-                // Check if any class has it as a script field (like ent.useFunction)
+                if (kObjBuiltins.count(mname)) return TypeRef::Var();
                 for (const auto& [_, ci] : m_api.classes)
-                    if (ci.scriptFields.count(mname)) return;
+                    if (ci.scriptFields.count(mname)) return TypeRef::Var();
 
                 emitDiag(Severity::Warning, "SQ205", memberTok,
                     "Unknown entity method '" + mname + "' in " + VMName(m_vm) + " VM");
-                return;
+                return TypeRef::Var();
             }
 
-            // Check arity against all overloads across all entity classes in this VM
-            bool anyMatch = false;
+            // Check arity and parameter types across matching overloads
+            std::vector<const FuncSig*> arityMatches;
             int bestMin = INT_MAX, bestMax = 0;
             bool anyVariadic = false;
             for (const FuncSig* msig : it->second)
             {
-                if (msig->unknownArity) { anyMatch = true; break; }
-                if (argCount >= msig->minArgs && (msig->variadic || argCount <= msig->maxArgs))
+                if (msig->unknownArity || (argCount >= msig->minArgs && (msig->variadic || argCount <= msig->maxArgs)))
                 {
-                    anyMatch = true;
-                    break;
+                    arityMatches.push_back(msig);
                 }
-                bestMin = std::min(bestMin, msig->minArgs);
-                if (msig->variadic) anyVariadic = true;
-                else bestMax = std::max(bestMax, msig->maxArgs);
+                else
+                {
+                    bestMin = std::min(bestMin, msig->minArgs);
+                    if (msig->variadic) anyVariadic = true;
+                    else bestMax = std::max(bestMax, msig->maxArgs);
+                }
             }
-            if (!anyMatch)
+            if (arityMatches.empty())
             {
                 std::string expected = anyVariadic
                     ? ("at least " + std::to_string(bestMin))
@@ -1155,10 +1517,54 @@ namespace sqc
                         : (std::to_string(bestMin) + ".." + std::to_string(bestMax)));
                 emitDiag(Severity::Error, "SQ303", memberTok,
                     "Wrong number of arguments to entity method '" + mname + "': got " + std::to_string(argCount) + ", expected " + expected);
+                return it->second.front()->parsedReturnType;
             }
+
+            // Type-check arguments if every matching overload disagrees (for single overload, emit exact diagnostic!)
+            if (!unit.isUntyped)
+            {
+                if (arityMatches.size() == 1)
+                {
+                    checkCallArgTypes(*arityMatches[0], "entity." + mname, args, argToks);
+                }
+                else
+                {
+                    // Multi-class overload: pass if ANY overload accepts all argument types
+                    bool anyTypeOk = false;
+                    for (const FuncSig* msig : arityMatches)
+                    {
+                        if (msig->skipParamTypes || msig->unknownArity) { anyTypeOk = true; break; }
+                        bool ok = true;
+                        size_t cnt = std::min(args.size(), msig->params.size());
+                        for (size_t k = 0; k < cnt; ++k)
+                        {
+                            if (CheckAssignable(unit, msig->params[k].type, args[k].type) != AssignCheck::Ok)
+                            { ok = false; break; }
+                        }
+                        if (ok) { anyTypeOk = true; break; }
+                    }
+                    if (!anyTypeOk)
+                        checkCallArgTypes(*arityMatches[0], "entity." + mname, args, argToks);
+                }
+            }
+
+            // Return type: if all matching overloads agree on return type, return it; otherwise var
+            TypeRef ret = arityMatches[0]->parsedReturnType;
+            for (size_t j = 1; j < arityMatches.size(); ++j)
+            {
+                if (arityMatches[j]->parsedReturnType.ToString() != ret.ToString())
+                {
+                    // If only nullability differs, preserve ornull
+                    if (arityMatches[j]->parsedReturnType.base == ret.base)
+                        ret.isOrnull = ret.isOrnull || arityMatches[j]->parsedReturnType.isOrnull;
+                    else
+                        return TypeRef::Var();
+                }
+            }
+            return ret;
         };
 
-        auto checkMemberAccess = [&](const ExprResult& base, const Token& memberTok, bool isCall) -> std::string
+        auto checkMemberAccess = [&](const ExprResult& base, const Token& memberTok, bool isCall) -> TypeRef
         {
             const std::string& mname = memberTok.text;
 
@@ -1168,7 +1574,7 @@ namespace sqc
                 static const std::unordered_set<std::string> kEnumBuiltins = {
                     "len", "keys", "values", "rawin", "rawget", "_count", "weakref"
                 };
-                if (kEnumBuiltins.count(mname)) return "int";
+                if (kEnumBuiltins.count(mname)) return TypeRef::Simple("int");
 
                 bool found = false;
                 if (const EnumInfo* ei = FindEnum(unit, base.symbolName))
@@ -1181,11 +1587,19 @@ namespace sqc
                     emitDiag(Severity::Warning, "SQ202", memberTok,
                         "Enum '" + base.symbolName + "' has no member '" + mname + "'");
                 }
-                return "int";
+                return TypeRef::Simple(base.symbolName);
             }
 
-            // 2. Known script struct field check (including `file.*`!)
-            if (const StructInfo* si = FindStruct(unit, base.type))
+            // 2. Vector `.x` / `.y` / `.z` component access
+            TypeRef bResolved = ResolveType(unit, base.type);
+            if (!isCall && bResolved.base == "vector")
+            {
+                if (mname == "x" || mname == "y" || mname == "z")
+                    return TypeRef::Simple("float");
+            }
+
+            // 3. Known script struct field check (including `file.*`!)
+            if (const StructInfo* si = FindStruct(unit, bResolved.base))
             {
                 auto fit = si->fields.find(mname);
                 if (fit != si->fields.end())
@@ -1200,35 +1614,20 @@ namespace sqc
                     emitDiag(Severity::Error, base.symbolName == "file" ? "SQ203" : "SQ204", memberTok,
                         "Struct '" + displayName + "' has no field '" + mname + "'");
                 }
-                return "var";
+                return TypeRef::Var();
             }
 
-            // 3. Entity method return type inference
-            if (isCall && (base.type == "entity" || m_api.classes.count(base.type)))
-            {
-                auto it = m_api.allEntityMethods.find(mname);
-                if (it != m_api.allEntityMethods.end() && !it->second.empty())
-                {
-                    // Extract base return type
-                    const std::string& rt = it->second.front()->returnType;
-                    size_t sp = rt.find_first_of(" <");
-                    return (sp == std::string::npos) ? rt : rt.substr(0, sp);
-                }
-            }
-
-            return "var";
+            return TypeRef::Var();
         };
 
-        auto parseAnonFunction = [&](const std::string& /*retType*/) -> ExprResult
+        auto parseAnonFunction = [&](const TypeRef& retType) -> ExprResult
         {
-            // Already consumed `function`
-            std::vector<std::pair<std::string, std::string>> params;
+            std::vector<ParamInfo> params;
             if (cur.Check(TokKind::LParen))
             {
                 int minA, maxA; bool varA;
                 ScanFuncParamList(toks, cur.pos, isType, minA, maxA, varA, &params);
             }
-            // Optional capture list `: ( a, b )`
             if (cur.Match(TokKind::Colon))
             {
                 if (cur.Match(TokKind::LParen))
@@ -1248,14 +1647,19 @@ namespace sqc
                 }
             }
             scopes.emplace_back();
-            for (const auto& [pn, pt] : params)
-                declareLocal(pn, pt);
+            funcRetStack.push_back(retType);
+            for (const auto& pi : params)
+            {
+                if (!pi.name.empty())
+                    declareLocal(pi.name, pi.type, !pi.type.IsVar());
+            }
             if (cur.Check(TokKind::LBrace))
                 parseBlock();
             else
                 parseStmt();
+            funcRetStack.pop_back();
             scopes.pop_back();
-            return { "functionref", "", false, false };
+            return { TypeRef::Simple("functionref"), "", false, false };
         };
 
         parsePrimary = [&]() -> ExprResult
@@ -1267,25 +1671,24 @@ namespace sqc
             case TokKind::IntLit:
             case TokKind::CharLit:
                 cur.Advance();
-                return { "int" };
+                return { TypeRef::Simple("int") };
             case TokKind::FloatLit:
                 cur.Advance();
-                return { "float" };
+                return { TypeRef::Simple("float") };
             case TokKind::StringLit:
                 cur.Advance();
-                return { "string" };
+                return { TypeRef::Simple("string") };
             case TokKind::AssetLit:
                 cur.Advance();
-                return { "asset" };
+                return { TypeRef::Simple("asset") };
             case TokKind::KwTrue:
             case TokKind::KwFalse:
                 cur.Advance();
-                return { "bool" };
+                return { TypeRef::Simple("bool") };
             case TokKind::KwNull:
                 cur.Advance();
-                return { "null" };
+                return { TypeRef::Simple("null") };
 
-            // Root-table prefixed global `::Name`
             case TokKind::DoubleColon:
             {
                 cur.Advance();
@@ -1294,42 +1697,40 @@ namespace sqc
                     Token id = cur.Advance();
                     return { resolveVarType(id.text), id.text };
                 }
-                return { "var" };
+                return { TypeRef::Var() };
             }
 
-            // `expect <Type>( expr )`
+            // `expect <Type>( expr )` as an expression returns `<Type>` without mutating variable's scope type
             case TokKind::KwExpect:
             {
                 cur.Advance();
-                std::string targetType = "var";
+                TypeRef targetType = TypeRef::Var();
                 size_t tEnd = cur.pos;
                 if (TryScanType(toks, tEnd, isType, &targetType, /*allowUnknown=*/true))
                     cur.pos = tEnd;
                 if (cur.Match(TokKind::LParen))
                 {
-                    if (!cur.Check(TokKind::RParen)) parseExpr(0, false);
+                    if (!cur.Check(TokKind::RParen))
+                        parseExpr(0, false);
                     cur.Match(TokKind::RParen);
                 }
                 return { targetType };
             }
 
-            // Anonymous untyped function `function( ... ) { ... }`
             case TokKind::KwFunction:
             {
                 cur.Advance();
-                return parseAnonFunction("var");
+                return parseAnonFunction(TypeRef::Var());
             }
 
-            // Anonymous class expression `class [extends Base] { ... }`
             case TokKind::KwClass:
             {
                 cur.Advance();
                 if (cur.Match(TokKind::KwExtends)) parsePostfix();
                 if (cur.Check(TokKind::LBrace)) SkipBraceBlock(toks, cur.pos);
-                return { "class" };
+                return { TypeRef::Simple("class") };
             }
 
-            // `delegate proto : { ... }`
             case TokKind::KwDelegate:
             {
                 cur.Advance();
@@ -1338,7 +1739,7 @@ namespace sqc
                 return parsePrimary();
             }
 
-            // Vector literal `< x, y, z >` OR `<-x, y, z>` (where `<-` was lexed as NewSlot!)
+            // Vector literal `< x, y, z >` OR `<-x, y, z>`
             case TokKind::Lt:
             case TokKind::NewSlot:
             {
@@ -1346,17 +1747,13 @@ namespace sqc
                 cur.Advance();
                 if (negFirst)
                 {
-                    // Already consumed `<` and unary `-`
                     parseUnary();
-                    // Continue parsing any binary operators on first component (stopping at `>` or `,`)
                     while (!cur.AtEnd() && !cur.Check(TokKind::Comma) && !cur.Check(TokKind::Gt))
                     {
-                        int p = 0;
                         TokKind k = cur.Peek().kind;
-                        if (k == TokKind::Star || k == TokKind::Slash || k == TokKind::Percent) p = 12;
-                        else if (k == TokKind::Plus || k == TokKind::Minus) p = 11;
-                        else break;
-                        (void)p;
+                        if (k != TokKind::Star && k != TokKind::Slash && k != TokKind::Percent &&
+                            k != TokKind::Plus && k != TokKind::Minus)
+                            break;
                         cur.Advance();
                         parseExpr(11, true);
                     }
@@ -1371,10 +1768,9 @@ namespace sqc
                 parseExpr(0, true);
                 if (!cur.Match(TokKind::Gt))
                     emitDiag(Severity::Error, "SQ111", cur.Peek(), "Expected '>' to close vector literal");
-                return { "vector" };
+                return { TypeRef::Simple("vector") };
             }
 
-            // Parenthesized expression `( expr )`
             case TokKind::LParen:
             {
                 cur.Advance();
@@ -1386,37 +1782,71 @@ namespace sqc
                 return res;
             }
 
-            // Array literal `[ a, b, ... ]` (commas optional, `...` fill allowed in fixed-size arrays!)
+            // Array literal `[ a, b, ... ]` with element type inference!
             case TokKind::LBracket:
             {
                 cur.Advance();
                 ++parenNestDepth;
+                TypeRef commonElem = TypeRef::Var();
+                bool hasElem = false;
+                bool mixed = false;
                 while (!cur.AtEnd() && !cur.Check(TokKind::RBracket))
                 {
                     size_t before = cur.pos;
                     if (cur.Match(TokKind::Ellipsis))
                     {
+                        mixed = true;
                         cur.Match(TokKind::Comma);
                         continue;
                     }
-                    parseExpr(0, false);
+                    ExprResult el = parseExpr(0, false);
+                    if (!mixed)
+                    {
+                        if (!hasElem)
+                        {
+                            commonElem = el.type;
+                            hasElem = true;
+                        }
+                        else if (commonElem.IsNull() && !el.type.IsNull())
+                        {
+                            commonElem = el.type;
+                            commonElem.isOrnull = true;
+                        }
+                        else if (el.type.IsNull())
+                        {
+                            commonElem.isOrnull = true;
+                        }
+                        else if (CheckAssignable(unit, commonElem, el.type) == AssignCheck::Ok)
+                        {
+                            // keep commonElem
+                        }
+                        else if (CheckAssignable(unit, el.type, commonElem) == AssignCheck::Ok)
+                        {
+                            commonElem = el.type;
+                        }
+                        else
+                        {
+                            mixed = true;
+                            commonElem = TypeRef::Var();
+                        }
+                    }
                     cur.Match(TokKind::Comma);
                     if (cur.pos == before) break;
                 }
                 --parenNestDepth;
                 if (!cur.Match(TokKind::RBracket))
                     emitDiag(Severity::Error, "SQ112", cur.Peek(), "Expected ']' to close array literal");
-                return { "array" };
+                return { TypeRef::ArrayOf(mixed || !hasElem || commonElem.IsNull() ? "var" : commonElem.ToString()) };
             }
 
-            // Table literal `{ k = v, [expr] = v, "k": v, ... }` or empty struct literal `{...}`
+            // Table literal `{ k = v, ... }` or empty struct literal `{...}`
             case TokKind::LBrace:
             {
                 cur.Advance();
                 if (cur.Match(TokKind::Ellipsis))
                 {
                     cur.Match(TokKind::RBrace);
-                    return { "var" };
+                    return { TypeRef::Var() };
                 }
                 while (!cur.AtEnd() && !cur.Check(TokKind::RBrace))
                 {
@@ -1434,18 +1864,17 @@ namespace sqc
                     {
                         cur.Advance();
                         if (cur.Check(TokKind::Identifier)) cur.Advance();
-                        parseAnonFunction("var");
+                        parseAnonFunction(TypeRef::Var());
                     }
                     else if ((cur.Check(TokKind::Identifier) || cur.Check(TokKind::StringLit)) &&
                              (cur.Peek(1).kind == TokKind::Assign || cur.Peek(1).kind == TokKind::Colon))
                     {
-                        cur.Advance(); // key name (do NOT flag as undefined identifier!)
-                        cur.Advance(); // '=' or ':'
+                        cur.Advance();
+                        cur.Advance();
                         parseExpr(0, false);
                     }
                     else
                     {
-                        // Shorthand / malformed key
                         parseExpr(0, false);
                         if (cur.Match(TokKind::Assign) || cur.Match(TokKind::Colon))
                             parseExpr(0, false);
@@ -1455,15 +1884,14 @@ namespace sqc
                 }
                 if (!cur.Match(TokKind::RBrace))
                     emitDiag(Severity::Error, "SQ113", cur.Peek(), "Expected '}' to close table literal");
-                return { "table" };
+                return { TypeRef::TableOf("var", "var") };
             }
 
-            // Identifier — OR typed anonymous function `<Type> function( ... ) { ... }`
+            // Identifier — OR typed anonymous function `<Type> function(...) { ... }`
             case TokKind::Identifier:
             {
-                // Check for typed anonymous function expression: `void function( ... ) { ... }`
                 size_t tEnd = cur.pos;
-                std::string retType;
+                TypeRef retType;
                 if (TryScanType(toks, tEnd, isType, &retType, /*allowUnknown=*/false) &&
                     tEnd < toks.size() && toks[tEnd].kind == TokKind::KwFunction)
                 {
@@ -1471,11 +1899,10 @@ namespace sqc
                     return parseAnonFunction(retType);
                 }
 
-                // Check for `table<K, V>` or `array<T>` constructor/cast expression
                 if ((t.text == "array" || t.text == "table") && cur.Peek(1).kind == TokKind::Lt)
                 {
                     size_t gEnd = cur.pos;
-                    std::string gType;
+                    TypeRef gType;
                     if (TryScanType(toks, gEnd, isType, &gType, /*allowUnknown=*/false))
                     {
                         cur.pos = gEnd;
@@ -1485,13 +1912,11 @@ namespace sqc
 
                 Token id = cur.Advance();
 
-                // Check if identifier is defined!
                 bool isLocal = (lookupLocal(id.text) != nullptr);
                 bool isKnown = isLocal || HasGlobalOrNativeSymbol(unit, id.text);
 
                 if (!isKnown && !unit.isUntyped)
                 {
-                    // Don't flag if it's a root slot creation `foo <- bar`
                     if (!cur.Check(TokKind::NewSlot))
                     {
                         emitDiag(Severity::Error, "SQ201", id,
@@ -1507,17 +1932,24 @@ namespace sqc
                 }
                 else if (FindEnum(unit, id.text) != nullptr || m_api.enums.count(id.text))
                 {
-                    res.type = id.text;
+                    // An enum type itself (e.g. `eWeaponFireMode` passed to GetWeaponSettingEnum) is a `table` at runtime
+                    res.type = TypeRef::Simple("table");
                     res.isEnumType = true;
                 }
                 else if (m_api.classes.count(id.text))
                 {
-                    res.type = id.text;
+                    res.type = TypeRef::Simple(id.text);
                     res.isClassType = true;
                 }
                 else if (FindStruct(unit, id.text) != nullptr)
                 {
-                    res.type = id.text;
+                    res.type = TypeRef::Simple(id.text);
+                }
+                else if (FindFunction(unit, id.text) != nullptr &&
+                         !unit.fileVars.count(id.text) && !m_globalVars.count(id.text) &&
+                         !unit.fileConsts.count(id.text) && !m_globalConsts.count(id.text))
+                {
+                    res.type = TypeRef::Simple("functionref");
                 }
                 else
                 {
@@ -1527,10 +1959,9 @@ namespace sqc
             }
 
             default:
-                // Avoid infinite loops on unexpected tokens
                 emitDiag(Severity::Error, "SQ105", t, "Unexpected token '" + t.text + "' in expression");
                 cur.Advance();
-                return { "var" };
+                return { TypeRef::Var() };
             }
         };
 
@@ -1552,14 +1983,23 @@ namespace sqc
                     }
                     Token mem = cur.Advance();
                     bool isCall = cur.Check(TokKind::LParen);
-                    std::string memberType = checkMemberAccess(lhs, mem, isCall);
+                    TypeRef memberType = checkMemberAccess(lhs, mem, isCall);
 
                     if (isCall)
                     {
                         std::vector<ExprResult> args;
-                        parseCallArgs(args);
-                        checkMethodCall(lhs, mem, (int)args.size());
-                        lhs = { memberType, "", false, false };
+                        std::vector<Token> argToks;
+                        parseCallArgs(args, argToks);
+                        TypeRef retT = checkMethodCall(lhs, mem, args, argToks);
+                        if (retT.IsVar())
+                        {
+                            TypeRef resolvedMem = ResolveType(unit, memberType);
+                            if (resolvedMem.isFuncRef)
+                                retT = resolvedMem.funcRetType.empty() ? TypeRef::Var() : TypeRef::Parse(resolvedMem.funcRetType);
+                            else
+                                retT = memberType;
+                        }
+                        lhs = { retT, "", false, false };
                     }
                     else
                     {
@@ -1571,37 +2011,100 @@ namespace sqc
                     Token callTok = cur.Prev();
                     bool isAssertCall = (lhs.symbolName == "Assert" || lhs.symbolName == "assert");
                     std::vector<ExprResult> args;
-                    parseCallArgs(args, isAssertCall);
+                    std::vector<Token> argToks;
+                    parseCallArgs(args, argToks, isAssertCall);
                     if (!lhs.symbolName.empty())
                     {
-                        checkDirectCallArity(lhs.symbolName, callTok, (int)args.size());
-                        if (const FuncSig* sig = FindFunction(unit, lhs.symbolName))
+                        if (IsCastBuiltin(lhs.symbolName))
                         {
-                            const std::string& rt = sig->returnType;
-                            size_t sp = rt.find_first_of(" <");
-                            lhs = { (sp == std::string::npos) ? rt : rt.substr(0, sp), "", false, false };
+                            lhs = { TypeRef::Simple(lhs.symbolName), "", false, false };
                         }
-                        else if (FindStruct(unit, lhs.symbolName) != nullptr)
+                        else if (lhs.symbolName == "min" || lhs.symbolName == "max" || lhs.symbolName == "clamp")
                         {
-                            lhs = { lhs.symbolName, "", false, false };
+                            checkDirectCall(lhs.symbolName, callTok, args, argToks);
+                            bool allInt = !args.empty();
+                            for (const auto& a : args)
+                            {
+                                if (!isIntLike(a.type)) { allInt = false; break; }
+                            }
+                            lhs = { TypeRef::Simple(allInt ? "int" : "float"), "", false, false };
                         }
                         else
                         {
-                            lhs = { "var", "", false, false };
+                            checkDirectCall(lhs.symbolName, callTok, args, argToks);
+                            if (const FuncSig* sig = FindFunction(unit, lhs.symbolName))
+                            {
+                                lhs = { sig->parsedReturnType, "", false, false };
+                            }
+                            else if (FindStruct(unit, lhs.symbolName) != nullptr)
+                            {
+                                lhs = { TypeRef::Simple(lhs.symbolName), "", false, false };
+                            }
+                            else if (lhs.type.isFuncRef && !lhs.type.funcRetType.empty())
+                            {
+                                lhs = { TypeRef::Parse(lhs.type.funcRetType), "", false, false };
+                            }
+                            else
+                            {
+                                lhs = { TypeRef::Var(), "", false, false };
+                            }
                         }
+                    }
+                    else if (lhs.type.isFuncRef && !lhs.type.funcRetType.empty())
+                    {
+                        lhs = { TypeRef::Parse(lhs.type.funcRetType), "", false, false };
                     }
                     else
                     {
-                        lhs = { "var", "", false, false };
+                        lhs = { TypeRef::Var(), "", false, false };
                     }
                 }
                 else if (cur.Check(TokKind::LBracket) && !cur.Peek().precededByNewline)
                 {
                     cur.Advance();
-                    parseExpr(0, false);
+                    Token idxTok = cur.Peek();
+                    ExprResult idxExpr = parseExpr(0, false);
                     if (!cur.Match(TokKind::RBracket))
                         emitDiag(Severity::Error, "SQ112", cur.Peek(), "Expected ']'");
-                    lhs = { "var", "", false, false };
+
+                    TypeRef cType = ResolveType(unit, lhs.type);
+                    TypeRef elemRes = TypeRef::Var();
+                    if (cType.base == "array")
+                    {
+                        if (!unit.isUntyped && !idxExpr.type.IsVar() && !isIntLike(idxExpr.type))
+                        {
+                            emitDiag(Severity::Error, "SQ407", idxTok,
+                                "Array index must be 'int', got '" + idxExpr.type.ToString() + "'");
+                        }
+                        elemRes = cType.elemType.empty() ? TypeRef::Var() : TypeRef::Parse(cType.elemType);
+                    }
+                    else if (cType.base == "table")
+                    {
+                        if (!unit.isUntyped && !cType.keyType.empty() && cType.keyType != "var")
+                        {
+                            emitTypeCheck(idxTok, TypeRef::Parse(cType.keyType), idxExpr.type, "SQ407", "table index");
+                        }
+                        elemRes = cType.valType.empty() ? TypeRef::Var() : TypeRef::Parse(cType.valType);
+                    }
+                    else if (cType.base == "string")
+                    {
+                        if (!unit.isUntyped && !idxExpr.type.IsVar() && !isIntLike(idxExpr.type))
+                        {
+                            emitDiag(Severity::Error, "SQ407", idxTok,
+                                "String index must be 'int', got '" + idxExpr.type.ToString() + "'");
+                        }
+                        elemRes = TypeRef::Simple("int");
+                    }
+                    else if (cType.base == "vector")
+                    {
+                        if (!unit.isUntyped && !idxExpr.type.IsVar() && !isIntLike(idxExpr.type))
+                        {
+                            emitDiag(Severity::Error, "SQ407", idxTok,
+                                "Vector index must be 'int', got '" + idxExpr.type.ToString() + "'");
+                        }
+                        elemRes = TypeRef::Simple("float");
+                    }
+                    lhs = { elemRes, "", false, false };
                 }
                 else if ((cur.Check(TokKind::PlusPlus) || cur.Check(TokKind::MinusMinus)) && !cur.Peek().precededByNewline)
                 {
@@ -1627,10 +2130,35 @@ namespace sqc
                 t.kind == TokKind::KwWaitthread)
             {
                 TokKind k = cur.Advance().kind;
+                // Respawn Squirrel compiler optimization: `!!x` cancels out and yields `x`'s original type!
+                if (k == TokKind::LogNot && cur.Check(TokKind::LogNot))
+                {
+                    cur.Advance();
+                    return parseUnary();
+                }
                 ExprResult inner = parseUnary();
-                if (k == TokKind::KwTypeof) return { "string" };
-                if (k == TokKind::LogNot) return { "bool" };
-                if (k == TokKind::KwThread) return { "thread" };
+                if (k == TokKind::KwTypeof) return { TypeRef::Simple("string") };
+                if (k == TokKind::LogNot) return { TypeRef::Simple("bool") };
+                if (k == TokKind::KwThread) return { TypeRef::Simple("thread") };
+                if (k == TokKind::BitNot)
+                {
+                    if (!unit.isUntyped && !inner.type.IsVar() && !isIntLike(inner.type))
+                    {
+                        emitDiag(Severity::Error, "SQ406", t,
+                            "Bitwise '~' requires 'int', got '" + inner.type.ToString() + "'");
+                    }
+                    return { TypeRef::Simple("int") };
+                }
+                if (k == TokKind::Minus || k == TokKind::Plus)
+                {
+                    TypeRef r = ResolveType(unit, inner.type);
+                    if (!unit.isUntyped && !r.IsVar() && !isNumeric(r) && r.base != "vector")
+                    {
+                        emitDiag(Severity::Error, "SQ406", t,
+                            "Unary '" + t.text + "' cannot be applied to '" + inner.type.ToString() + "'");
+                    }
+                    return inner;
+                }
                 return inner;
             }
             if (t.kind == TokKind::KwDelaythread)
@@ -1642,7 +2170,7 @@ namespace sqc
                     cur.Match(TokKind::RParen);
                 }
                 parseUnary();
-                return { "thread" };
+                return { TypeRef::Simple("thread") };
             }
             if (t.kind == TokKind::KwWaitthreadsolo)
             {
@@ -1650,13 +2178,14 @@ namespace sqc
                 if (cur.Check(TokKind::LParen))
                 {
                     std::vector<ExprResult> args;
-                    parseCallArgs(args);
+                    std::vector<Token> argToks;
+                    parseCallArgs(args, argToks);
                 }
                 else
                 {
                     parseUnary();
                 }
-                return { "var" };
+                return { TypeRef::Var() };
             }
             return parsePostfix();
         };
@@ -1698,7 +2227,6 @@ namespace sqc
                 int prec = getBinPrec(op.kind);
                 if (prec < minPrec) break;
 
-                // Outside parentheses/brackets, a newline before `<`, `+`, `-` starts a new statement
                 if (parenNestDepth == 0 && op.precededByNewline && (op.kind == TokKind::Lt || op.kind == TokKind::Plus || op.kind == TokKind::Minus))
                     break;
 
@@ -1709,35 +2237,198 @@ namespace sqc
                     if (!cur.Match(TokKind::Colon))
                         emitDiag(Severity::Error, "SQ115", cur.Peek(), "Expected ':' in ternary expression");
                     ExprResult elseVal = parseExpr(prec, stopAtGt);
-                    lhs = (thenVal.type != "null" && thenVal.type != "var") ? thenVal : elseVal;
-                    lhs.symbolName.clear();
+
+                    TypeRef resT = TypeRef::Var();
+                    if (thenVal.type.IsNull() && !elseVal.type.IsNull())
+                    {
+                        resT = elseVal.type;
+                        if (!resT.IsVar()) resT.isOrnull = true;
+                    }
+                    else if (elseVal.type.IsNull() && !thenVal.type.IsNull())
+                    {
+                        resT = thenVal.type;
+                        if (!resT.IsVar()) resT.isOrnull = true;
+                    }
+                    else if (CheckAssignable(unit, thenVal.type, elseVal.type) == AssignCheck::Ok)
+                    {
+                        resT = thenVal.type;
+                    }
+                    else if (CheckAssignable(unit, elseVal.type, thenVal.type) == AssignCheck::Ok)
+                    {
+                        resT = elseVal.type;
+                    }
+                    lhs = { resT, "", false, false };
                     continue;
                 }
 
                 bool rightAssoc = (prec == 1);
-                TokKind opK = cur.Advance().kind;
+                Token opTok = cur.Advance();
+                TokKind opK = opTok.kind;
                 ExprResult rhs = parseExpr(rightAssoc ? prec : prec + 1, stopAtGt);
 
-                if (opK == TokKind::Assign && !lhs.symbolName.empty() && lhs.type == "var" && rhs.type != "var" && rhs.type != "null")
+                if (opK == TokKind::Assign)
                 {
-                    // Propagate inferred type for untyped locals (e.g. `local ent = CreateEntity(...)`)
-                    if (const std::string* lt = lookupLocal(lhs.symbolName))
+                    if (!lhs.symbolName.empty() && lhs.type.IsVar() && !rhs.type.IsVar() && !rhs.type.IsNull())
                     {
-                        for (auto it = scopes.rbegin(); it != scopes.rend(); ++it)
+                        // Propagate inferred type for untyped `local` variables
+                        if (lookupLocal(lhs.symbolName) != nullptr && !isLocalExplicitlyTyped(lhs.symbolName))
                         {
-                            auto f = it->locals.find(lhs.symbolName);
-                            if (f != it->locals.end()) { f->second = rhs.type; break; }
+                            for (auto it = scopes.rbegin(); it != scopes.rend(); ++it)
+                            {
+                                auto f = it->locals.find(lhs.symbolName);
+                                if (f != it->locals.end()) { f->second = rhs.type; break; }
+                            }
                         }
                     }
+                    else if (!lhs.type.IsVar())
+                    {
+                        // Only enforce strict assignment if lhs is NOT an untyped inferred local
+                        bool skipUntypedLocal = !lhs.symbolName.empty() && lookupLocal(lhs.symbolName) != nullptr && !isLocalExplicitlyTyped(lhs.symbolName);
+                        if (!skipUntypedLocal)
+                        {
+                            std::string ctx = lhs.symbolName.empty() ? "assignment" : ("assignment to '" + lhs.symbolName + "'");
+                            emitTypeCheck(opTok, lhs.type, rhs.type, "SQ401", ctx);
+                        }
+                    }
+                    continue;
                 }
+
+                if (opK == TokKind::NewSlot)
+                {
+                    lhs.symbolName.clear();
+                    continue;
+                }
+
+                // Comparison & logical operators
                 if (opK == TokKind::Eq || opK == TokKind::NotEq || opK == TokKind::Lt ||
                     opK == TokKind::LtEq || opK == TokKind::Gt || opK == TokKind::GtEq ||
                     opK == TokKind::LogAnd || opK == TokKind::LogOr || opK == TokKind::KwIn ||
                     opK == TokKind::KwInstanceof)
                 {
-                    lhs = { "bool" };
+                    lhs = { TypeRef::Simple("bool") };
+                    continue;
                 }
-                else if (opK != TokKind::Assign)
+                if (opK == TokKind::Spaceship)
+                {
+                    lhs = { TypeRef::Simple("int") };
+                    continue;
+                }
+
+                // Arithmetic & Bitwise operators (both plain and compound assignment)
+                TypeRef lt = ResolveType(unit, lhs.type);
+                TypeRef rt = ResolveType(unit, rhs.type);
+                bool eitherVar = lt.IsVar() || rt.IsVar();
+
+                if (opK == TokKind::Plus || opK == TokKind::PlusAssign)
+                {
+                    if (lt.base == "string" || rt.base == "string")
+                    {
+                        if (opK == TokKind::PlusAssign && !lt.IsVar() && lt.base != "string" && !unit.isUntyped)
+                            emitDiag(Severity::Error, "SQ401", opTok, "Cannot append string to '" + lhs.type.ToString() + "'");
+                        lhs = { TypeRef::Simple("string") };
+                    }
+                    else if (lt.base == "vector" && rt.base == "vector")
+                    {
+                        lhs = { TypeRef::Simple("vector") };
+                    }
+                    else if (isNumeric(lt) && isNumeric(rt))
+                    {
+                        TypeRef res = (lt.base == "float" || rt.base == "float") ? TypeRef::Simple("float") : TypeRef::Simple("int");
+                        if (opK == TokKind::PlusAssign && lt.base == "int" && rt.base == "float" && !unit.isUntyped)
+                            emitDiag(Severity::Error, "SQ401", opTok, "Cannot add 'float' into 'int' with '+='");
+                        lhs = { res };
+                    }
+                    else if (!eitherVar && !unit.isUntyped)
+                    {
+                        emitDiag(Severity::Error, "SQ406", opTok,
+                            "Operator '" + opTok.text + "' cannot be applied to '" + lhs.type.ToString() + "' and '" + rhs.type.ToString() + "'");
+                        lhs = { TypeRef::Var() };
+                    }
+                    else
+                    {
+                        lhs = { lt.IsVar() ? rt : lt };
+                    }
+                    lhs.symbolName.clear();
+                }
+                else if (opK == TokKind::Minus || opK == TokKind::MinusAssign)
+                {
+                    if (lt.base == "vector" && rt.base == "vector")
+                    {
+                        lhs = { TypeRef::Simple("vector") };
+                    }
+                    else if (isNumeric(lt) && isNumeric(rt))
+                    {
+                        TypeRef res = (lt.base == "float" || rt.base == "float") ? TypeRef::Simple("float") : TypeRef::Simple("int");
+                        lhs = { res };
+                    }
+                    else if (!eitherVar && !unit.isUntyped)
+                    {
+                        emitDiag(Severity::Error, "SQ406", opTok,
+                            "Operator '" + opTok.text + "' cannot be applied to '" + lhs.type.ToString() + "' and '" + rhs.type.ToString() + "'");
+                        lhs = { TypeRef::Var() };
+                    }
+                    else
+                    {
+                        lhs = { TypeRef::Var() };
+                    }
+                    lhs.symbolName.clear();
+                }
+                else if (opK == TokKind::Star || opK == TokKind::Slash || opK == TokKind::MulAssign || opK == TokKind::DivAssign)
+                {
+                    if ((lt.base == "vector" && (rt.base == "vector" || isNumeric(rt))) ||
+                        (isNumeric(lt) && rt.base == "vector" && (opK == TokKind::Star)))
+                    {
+                        lhs = { TypeRef::Simple("vector") };
+                    }
+                    else if (isNumeric(lt) && isNumeric(rt))
+                    {
+                        TypeRef res = (lt.base == "float" || rt.base == "float") ? TypeRef::Simple("float") : TypeRef::Simple("int");
+                        lhs = { res };
+                    }
+                    else if (!eitherVar && !unit.isUntyped)
+                    {
+                        emitDiag(Severity::Error, "SQ406", opTok,
+                            "Operator '" + opTok.text + "' cannot be applied to '" + lhs.type.ToString() + "' and '" + rhs.type.ToString() + "'");
+                        lhs = { TypeRef::Var() };
+                    }
+                    else
+                    {
+                        lhs = { TypeRef::Var() };
+                    }
+                    lhs.symbolName.clear();
+                }
+                else if (opK == TokKind::Percent || opK == TokKind::ModAssign)
+                {
+                    if (isNumeric(lt) && isNumeric(rt))
+                    {
+                        lhs = { (lt.base == "float" || rt.base == "float") ? TypeRef::Simple("float") : TypeRef::Simple("int") };
+                    }
+                    else if (!eitherVar && !unit.isUntyped)
+                    {
+                        emitDiag(Severity::Error, "SQ406", opTok,
+                            "Operator '" + opTok.text + "' requires numeric operands, got '" + lhs.type.ToString() + "' and '" + rhs.type.ToString() + "'");
+                        lhs = { TypeRef::Var() };
+                    }
+                    else
+                    {
+                        lhs = { TypeRef::Var() };
+                    }
+                    lhs.symbolName.clear();
+                }
+                else if (opK == TokKind::BitAnd || opK == TokKind::BitOr || opK == TokKind::BitXor ||
+                         opK == TokKind::Shl || opK == TokKind::Shr || opK == TokKind::UShr ||
+                         opK == TokKind::AndAssign || opK == TokKind::OrAssign || opK == TokKind::XorAssign ||
+                         opK == TokKind::ShlAssign || opK == TokKind::ShrAssign || opK == TokKind::UShrAssign)
+                {
+                    if (!eitherVar && !unit.isUntyped && (!isIntLike(lt) || !isIntLike(rt)))
+                    {
+                        emitDiag(Severity::Error, "SQ406", opTok,
+                            "Bitwise operator '" + opTok.text + "' requires 'int' operands, got '" + lhs.type.ToString() + "' and '" + rhs.type.ToString() + "'");
+                    }
+                    lhs = { TypeRef::Simple("int") };
+                    lhs.symbolName.clear();
+                }
+                else
                 {
                     lhs.symbolName.clear();
                 }
@@ -1757,27 +2448,35 @@ namespace sqc
             {
                 size_t before = cur.pos;
                 parseStmt();
-                if (cur.pos == before) cur.Advance(); // guarantee progress
+                if (cur.pos == before) cur.Advance();
             }
             scopes.pop_back();
             if (!cur.Match(TokKind::RBrace))
                 emitDiag(Severity::Error, "SQ117", cur.Peek(), "Expected '}'");
         };
 
-        auto parseVarDeclTail = [&](const std::string& declType)
+        auto parseVarDeclTail = [&](const TypeRef& declType, bool explicitType)
         {
             for (;;)
             {
                 if (!cur.Check(TokKind::Identifier)) break;
                 Token vTok = cur.Advance();
-                std::string effType = declType;
+                TypeRef effType = declType;
                 if (cur.Match(TokKind::Assign))
                 {
+                    Token eqTok = cur.Prev();
                     ExprResult init = parseExpr(0, false);
-                    if (effType == "var" && init.type != "var" && init.type != "null")
+                    if (explicitType && !declType.IsVar())
+                    {
+                        emitTypeCheck(eqTok, declType, init.type, "SQ401",
+                            "initialization of '" + vTok.text + "'");
+                    }
+                    else if (effType.IsVar() && !init.type.IsVar() && !init.type.IsNull())
+                    {
                         effType = init.type;
+                    }
                 }
-                declareLocal(vTok.text, effType);
+                declareLocal(vTok.text, effType, explicitType);
                 if (!cur.Match(TokKind::Comma)) break;
             }
         };
@@ -1802,7 +2501,6 @@ namespace sqc
             if (t.kind == TokKind::KwGlobal)
             {
                 cur.Advance();
-                // `global function Foo` forward decl
                 if (cur.Check(TokKind::KwFunction) && cur.Peek(1).kind == TokKind::Identifier && cur.Peek(2).kind != TokKind::LParen && cur.Peek(2).kind != TokKind::DoubleColon)
                 {
                     cur.Advance(); cur.Advance();
@@ -1812,7 +2510,6 @@ namespace sqc
                 return;
             }
 
-            // `struct ...` (skip body in Pass 2 since Pass 1 already indexed fields, but check default value exprs? Keep clean & fast!)
             if (t.kind == TokKind::KwStruct)
             {
                 cur.Advance();
@@ -1822,7 +2519,6 @@ namespace sqc
                 return;
             }
 
-            // `enum ...`
             if (t.kind == TokKind::KwEnum)
             {
                 cur.Advance();
@@ -1831,7 +2527,6 @@ namespace sqc
                 return;
             }
 
-            // `typedef Alias Target`
             if (t.kind == TokKind::KwTypedef)
             {
                 cur.Advance();
@@ -1841,7 +2536,6 @@ namespace sqc
                 return;
             }
 
-            // `class Name ...`
             if (t.kind == TokKind::KwClass)
             {
                 cur.Advance();
@@ -1851,35 +2545,56 @@ namespace sqc
                 return;
             }
 
-            // `const [Type] Name = expr`
+            // `const [Type | struct { ... }] Name = expr`
             if (t.kind == TokKind::KwConst)
             {
                 cur.Advance();
-                size_t tEnd = cur.pos;
-                std::string cType = "var";
-                if (TryScanType(toks, tEnd, isType, &cType, true) && tEnd < toks.size() && toks[tEnd].kind == TokKind::Identifier)
+                TypeRef cType = TypeRef::Var();
+                bool hasExplicit = false;
+                if (cur.Check(TokKind::KwStruct))
                 {
-                    cur.pos = tEnd;
+                    cur.Advance();
+                    if (cur.Check(TokKind::LBrace)) SkipBraceBlock(toks, cur.pos);
                 }
+                else
+                {
+                    size_t tEnd = cur.pos;
+                    TypeRef scanned;
+                    if (TryScanType(toks, tEnd, isType, &scanned, true) && tEnd < toks.size() && toks[tEnd].kind == TokKind::Identifier)
+                    {
+                        cType = scanned;
+                        cur.pos = tEnd;
+                        hasExplicit = true;
+                    }
+                }
+                Token nmTok = cur.Peek();
+                bool hasName = false;
                 if (cur.Check(TokKind::Identifier))
                 {
-                    Token nm = cur.Advance();
-                    declareLocal(nm.text, cType);
+                    nmTok = cur.Advance();
+                    hasName = true;
                 }
                 if (cur.Match(TokKind::Assign))
-                    parseExpr(0, false);
+                {
+                    Token eqTok = cur.Prev();
+                    ExprResult init = parseExpr(0, false);
+                    if (hasExplicit && !cType.IsVar())
+                        emitTypeCheck(eqTok, cType, init.type, "SQ401", "const '" + nmTok.text + "'");
+                    else if (!hasExplicit && !init.type.IsVar() && !init.type.IsNull())
+                        cType = init.type;
+                }
+                if (hasName)
+                    declareLocal(nmTok.text, cType, hasExplicit);
                 return;
             }
 
-            // `local name [= expr], ...`
             if (t.kind == TokKind::KwLocal)
             {
                 cur.Advance();
-                parseVarDeclTail("var");
+                parseVarDeclTail(TypeRef::Var(), false);
                 return;
             }
 
-            // Untyped function definition `function [Class::]Name( ... ) { ... }`
             if (t.kind == TokKind::KwFunction)
             {
                 cur.Advance();
@@ -1889,7 +2604,7 @@ namespace sqc
                     if (cur.Match(TokKind::DoubleColon) && (cur.Check(TokKind::Identifier) || cur.Check(TokKind::KwConstructor)))
                         cur.Advance();
                 }
-                parseAnonFunction("var");
+                parseAnonFunction(TypeRef::Var());
                 return;
             }
 
@@ -1928,19 +2643,18 @@ namespace sqc
                 {
                     if (!cur.Check(TokKind::Semicolon))
                     {
-                        // Init: `local i = 0` or `int i = 0` or `expr`
                         if (cur.Match(TokKind::KwLocal))
                         {
-                            parseVarDeclTail("var");
+                            parseVarDeclTail(TypeRef::Var(), false);
                         }
                         else
                         {
                             size_t tEnd = cur.pos;
-                            std::string dType;
+                            TypeRef dType;
                             if (TryScanType(toks, tEnd, isType, &dType, false) && tEnd < toks.size() && toks[tEnd].kind == TokKind::Identifier)
                             {
                                 cur.pos = tEnd;
-                                parseVarDeclTail(dType);
+                                parseVarDeclTail(dType, true);
                             }
                             else
                             {
@@ -1969,25 +2683,63 @@ namespace sqc
                 scopes.emplace_back();
                 if (cur.Match(TokKind::LParen))
                 {
+                    struct ForeachVar { Token tok; TypeRef type; bool hasExplicit = false; };
+                    std::vector<ForeachVar> fvars;
                     auto readForeachVar = [&]()
                     {
                         size_t tEnd = cur.pos;
-                        std::string vType = "var";
+                        TypeRef vType = TypeRef::Var();
                         if (TryScanType(toks, tEnd, isType, &vType, true) && tEnd < toks.size() && toks[tEnd].kind == TokKind::Identifier)
                         {
                             cur.pos = tEnd;
-                            declareLocal(cur.Advance().text, vType);
+                            fvars.push_back({ cur.Advance(), vType, true });
                         }
                         else if (cur.Check(TokKind::Identifier))
                         {
-                            declareLocal(cur.Advance().text, "var");
+                            fvars.push_back({ cur.Advance(), TypeRef::Var(), false });
                         }
                     };
                     readForeachVar();
                     if (cur.Match(TokKind::Comma)) readForeachVar();
                     cur.Match(TokKind::KwIn);
-                    parseExpr(0, false);
+                    ExprResult container = parseExpr(0, false);
                     cur.Match(TokKind::RParen);
+
+                    TypeRef cType = ResolveType(unit, container.type);
+                    TypeRef inferredKey = TypeRef::Var();
+                    TypeRef inferredVal = TypeRef::Var();
+                    if (cType.base == "array")
+                    {
+                        inferredKey = TypeRef::Simple("int");
+                        inferredVal = cType.elemType.empty() ? TypeRef::Var() : TypeRef::Parse(cType.elemType);
+                    }
+                    else if (cType.base == "table")
+                    {
+                        inferredKey = cType.keyType.empty() ? TypeRef::Var() : TypeRef::Parse(cType.keyType);
+                        inferredVal = cType.valType.empty() ? TypeRef::Var() : TypeRef::Parse(cType.valType);
+                    }
+                    else if (cType.base == "string")
+                    {
+                        inferredKey = TypeRef::Simple("int");
+                        inferredVal = TypeRef::Simple("int");
+                    }
+
+                    if (fvars.size() == 1)
+                    {
+                        if (fvars[0].hasExplicit && !inferredVal.IsVar())
+                            emitTypeCheck(fvars[0].tok, fvars[0].type, inferredVal, "SQ401", "foreach variable '" + fvars[0].tok.text + "'");
+                        TypeRef useT = fvars[0].hasExplicit ? fvars[0].type : inferredVal;
+                        declareLocal(fvars[0].tok.text, useT, fvars[0].hasExplicit);
+                    }
+                    else if (fvars.size() >= 2)
+                    {
+                        if (fvars[0].hasExplicit && !inferredKey.IsVar())
+                            emitTypeCheck(fvars[0].tok, fvars[0].type, inferredKey, "SQ401", "foreach key '" + fvars[0].tok.text + "'");
+                        if (fvars[1].hasExplicit && !inferredVal.IsVar())
+                            emitTypeCheck(fvars[1].tok, fvars[1].type, inferredVal, "SQ401", "foreach value '" + fvars[1].tok.text + "'");
+                        declareLocal(fvars[0].tok.text, fvars[0].hasExplicit ? fvars[0].type : inferredKey, fvars[0].hasExplicit);
+                        declareLocal(fvars[1].tok.text, fvars[1].hasExplicit ? fvars[1].type : inferredVal, fvars[1].hasExplicit);
+                    }
                 }
                 parseStmt();
                 scopes.pop_back();
@@ -2033,7 +2785,7 @@ namespace sqc
                     if (cur.Match(TokKind::LParen))
                     {
                         if (cur.Check(TokKind::Identifier))
-                            declareLocal(cur.Advance().text, "var");
+                            declareLocal(cur.Advance().text, TypeRef::Var(), false);
                         cur.Match(TokKind::RParen);
                     }
                     parseStmt();
@@ -2041,7 +2793,46 @@ namespace sqc
                 }
                 return;
             }
-            if (t.kind == TokKind::KwReturn || t.kind == TokKind::KwYield || t.kind == TokKind::KwThrow || t.kind == TokKind::KwWait)
+            if (t.kind == TokKind::KwReturn)
+            {
+                Token retTok = cur.Advance();
+                bool hasExpr = !cur.AtEnd() && !cur.Check(TokKind::Semicolon) && !cur.Check(TokKind::RBrace) && !cur.Peek().precededByNewline;
+                if (hasExpr)
+                {
+                    ExprResult rv = parseExpr(0, false);
+                    if (!funcRetStack.empty() && !unit.isUntyped)
+                    {
+                        const TypeRef& expectedRet = funcRetStack.back();
+                        if (expectedRet.IsVoid())
+                        {
+                            if (!rv.type.IsVoid())
+                            {
+                                emitDiag(Severity::Error, "SQ404", retTok,
+                                    "Void function cannot return a value of type '" + rv.type.ToString() + "'");
+                            }
+                        }
+                        else if (!expectedRet.IsVar())
+                        {
+                            emitTypeCheck(retTok, expectedRet, rv.type, "SQ405", "return statement");
+                        }
+                    }
+                }
+                else
+                {
+                    if (!funcRetStack.empty() && !unit.isUntyped)
+                    {
+                        const TypeRef& expectedRet = funcRetStack.back();
+                        if (!expectedRet.IsVoid() && !expectedRet.IsVar())
+                        {
+                            emitDiag(Severity::Error, "SQ405", retTok,
+                                "Non-void function must return a value of type '" + expectedRet.ToString() + "'");
+                        }
+                    }
+                }
+                cur.Match(TokKind::Semicolon);
+                return;
+            }
+            if (t.kind == TokKind::KwYield || t.kind == TokKind::KwThrow || t.kind == TokKind::KwWait)
             {
                 cur.Advance();
                 if (!cur.AtEnd() && !cur.Check(TokKind::Semicolon) && !cur.Check(TokKind::RBrace) && !cur.Peek().precededByNewline)
@@ -2058,45 +2849,67 @@ namespace sqc
                 return;
             }
 
-            // Typed function definition OR typed variable declaration:
-            // `<Type> function Name( ... ) { ... }`
-            // `<Type> name [= expr], ...`
+            // Standalone statement `expect <Type>( varName )` narrows `varName` in the current scope!
+            if (t.kind == TokKind::KwExpect)
+            {
+                cur.Advance();
+                TypeRef targetType = TypeRef::Var();
+                size_t tEnd = cur.pos;
+                if (TryScanType(toks, tEnd, isType, &targetType, /*allowUnknown=*/true))
+                    cur.pos = tEnd;
+                if (cur.Match(TokKind::LParen))
+                {
+                    if (!cur.Check(TokKind::RParen))
+                    {
+                        ExprResult inner = parseExpr(0, false);
+                        if (!inner.symbolName.empty() && !targetType.IsVar() && lookupLocal(inner.symbolName) != nullptr)
+                        {
+                            if (!scopes.empty())
+                            {
+                                scopes.back().locals[inner.symbolName] = targetType;
+                                scopes.back().explicitlyTyped.insert(inner.symbolName);
+                            }
+                        }
+                    }
+                    cur.Match(TokKind::RParen);
+                }
+                cur.Match(TokKind::Semicolon);
+                return;
+            }
+
+            // Typed function definition OR typed variable declaration
             size_t tEnd = cur.pos;
-            std::string declType;
+            TypeRef declType;
             if (TryScanType(toks, tEnd, isType, &declType, /*allowUnknown=*/false))
             {
                 if (tEnd < toks.size() && toks[tEnd].kind == TokKind::KwFunction &&
                     tEnd + 1 < toks.size() && toks[tEnd + 1].kind == TokKind::Identifier)
                 {
-                    cur.pos = tEnd + 2; // skip `function Name`
+                    cur.pos = tEnd + 2;
                     parseAnonFunction(declType);
                     return;
                 }
                 if (tEnd < toks.size() && toks[tEnd].kind == TokKind::Identifier && !toks[tEnd].precededByNewline)
                 {
                     cur.pos = tEnd;
-                    parseVarDeclTail(declType);
+                    parseVarDeclTail(declType, true);
                     cur.Match(TokKind::Semicolon);
                     return;
                 }
             }
 
-            // Fallback for unregistered native/external struct local declarations: `SomeNativeType varName`
-            // (Two adjacent identifiers on the same line is never a valid expression in Squirrel!)
             if (cur.Check(TokKind::Identifier) && cur.Peek(1).kind == TokKind::Identifier && !cur.Peek(1).precededByNewline)
             {
-                std::string guessType = cur.Advance().text;
-                parseVarDeclTail(guessType);
+                TypeRef guessType = TypeRef::Simple(cur.Advance().text);
+                parseVarDeclTail(guessType, true);
                 cur.Match(TokKind::Semicolon);
                 return;
             }
 
-            // Expression statement
             parseExpr(0, false);
             cur.Match(TokKind::Semicolon);
         };
 
-        // Top-level parse loop for Pass 2
         while (!cur.AtEnd())
         {
             size_t before = cur.pos;
@@ -2131,7 +2944,6 @@ namespace sqc
         std::vector<std::string> scriptList;
         ParseRsonScriptList(mainRson, env, scriptList, diagnostics);
 
-        // Append requested level scripts
         if (m_vm != VMKind::UI)
         {
             for (const std::string& lvl : levelNames)
@@ -2151,7 +2963,6 @@ namespace sqc
             }
         }
 
-        // Load, preprocess, and lex every active script file
         m_units.clear();
         m_units.reserve(scriptList.size());
 
@@ -2176,7 +2987,6 @@ namespace sqc
             m_units.push_back(std::move(unit));
         }
 
-        // Load any --extra-script files (absolute or relative paths)
         for (const std::string& extraPath : extraScripts)
         {
             std::ifstream ifs(extraPath, std::ios::binary);
@@ -2196,14 +3006,11 @@ namespace sqc
             m_units.push_back(std::move(unit));
         }
 
-        // Pass 1: Index all symbols across all units in this VM
         for (auto& unit : m_units)
             IndexUnitPass1(unit, diagnostics);
 
-        // Rebuild entity method index after script-registered class methods/fields
         m_api.RebuildEntityMethodIndex();
 
-        // Verify all `global function Foo` forward declarations have definitions
         for (const auto& unit : m_units)
         {
             for (const auto& [fnName, fnLine] : unit.declaredGlobalFuncs)
@@ -2217,7 +3024,6 @@ namespace sqc
             }
         }
 
-        // Pass 2: Full parse + semantic checks across all units
         for (auto& unit : m_units)
             CheckUnitPass2(unit, devMode, diagnostics);
 
