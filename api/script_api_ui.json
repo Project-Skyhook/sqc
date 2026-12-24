@@ -1,0 +1,5217 @@
+{
+  "vm": "ui",
+  "functions": {
+    "AddCommandForMenuToPassThrough": {
+      "return": "void",
+      "params": "var arg0, string arg1"
+    },
+    "AddPINTelemetryEvent": {
+      "return": "void",
+      "params": "string eventName, table headerKeyValuePairs, table bodyKeyValuePairs"
+    },
+    "AddPlayerHint": {
+      "return": "void",
+      "params": "float, float, asset, string, [param1, param2, param3...]",
+      "variadic": true
+    },
+    "AmIPartyLeader": {
+      "return": "bool",
+      "params": ""
+    },
+    "AngleNormalize": {
+      "return": "float",
+      "params": "float arg0"
+    },
+    "ApproachAngle": {
+      "return": "float",
+      "params": "float arg0, float arg1, float arg2"
+    },
+    "AreWeAdminInCurrentCommunity": {
+      "return": "bool",
+      "params": ""
+    },
+    "AreWeInCommunity": {
+      "return": "bool",
+      "params": "int arg0"
+    },
+    "AreWeMatchmaking": {
+      "return": "bool",
+      "params": ""
+    },
+    "AutoSprintForcedValue": {
+      "return": "bool",
+      "params": ""
+    },
+    "BanPlayerById": {
+      "return": "void",
+      "params": "string id, string reason"
+    },
+    "BanPlayerByName": {
+      "return": "void",
+      "params": "string name, string reason"
+    },
+    "BoxIntersectsBox": {
+      "return": "bool",
+      "params": "vector arg0, vector arg1, vector arg2, vector arg3"
+    },
+    "BroadcastCommunityMessage": {
+      "return": "void",
+      "params": "int arg0, string arg1"
+    },
+    "BroadcastServerTextMessage": {
+      "return": "void",
+      "params": "string prefix, string message, bool adminMsg"
+    },
+    "CalcAnglesRelativeToAbsOriginAngles": {
+      "return": "vector",
+      "params": "vector arg0, vector arg1, vector arg2"
+    },
+    "CalcAnglesRelativeToEntity": {
+      "return": "vector",
+      "params": "entity arg0, vector arg1"
+    },
+    "CalcOriginRelativeToAbsOriginAngles": {
+      "return": "vector",
+      "params": "vector arg0, vector arg1, vector arg2"
+    },
+    "CalcOriginRelativeToEntity": {
+      "return": "vector",
+      "params": "entity arg0, vector arg1"
+    },
+    "CalcRelativeAngles": {
+      "return": "vector",
+      "params": "vector arg0, vector arg1"
+    },
+    "CalcRelativeVector": {
+      "return": "vector",
+      "params": "vector arg0, vector arg1"
+    },
+    "CanInviteToparty": {
+      "return": "int",
+      "params": ""
+    },
+    "CanLoadGameLevels": {
+      "return": "bool",
+      "params": ""
+    },
+    "CanRunClientScript": {
+      "return": "bool",
+      "params": ""
+    },
+    "CancelMatchmaking": {
+      "return": "void",
+      "params": ""
+    },
+    "Chroma_AddOverlay": {
+      "return": "void",
+      "params": "int CHROMALOOP_anim, int CHROMAWAVE_alpha, table< float, vector > gradient, float duration, float animRate = 1.0"
+    },
+    "Chroma_AddPersistentOverlay": {
+      "return": "int",
+      "params": "int CHROMALOOP_anim, int CHROMALOOP_alpha, int CHROMATRANS_transition, table< float, vector > gradient, float transitionTime, float animRate = 1.0, float alphaRate = 1.0"
+    },
+    "Chroma_RemovePersistentOverlay": {
+      "return": "void",
+      "params": "int handle, int CHROMATRANS_transition, float transitionTime"
+    },
+    "Chroma_SetBaseLayer": {
+      "return": "void",
+      "params": "int CHROMALOOP_anim, int CHROMATRANS_transition, table< float, vector > gradient, float transitionTime, float animRate = 1.0"
+    },
+    "Chroma_SetPersistentOverlayAlpha": {
+      "return": "void",
+      "params": "int handle, float alpha"
+    },
+    "ClientCommand": {
+      "return": "void",
+      "params": "string arg0"
+    },
+    "ClientIsPreCaching": {
+      "return": "bool",
+      "params": ""
+    },
+    "ClientPreCacheLevel": {
+      "return": "void",
+      "params": "string arg0"
+    },
+    "CloseMenu": {
+      "return": "void",
+      "params": "var arg0"
+    },
+    "ColorPalette_GetColorFromID": {
+      "return": "vector",
+      "params": "int colorID"
+    },
+    "ColorPalette_GetIDFromString": {
+      "return": "int",
+      "params": "string colorName"
+    },
+    "ConnectToHiddenServer": {
+      "return": "void",
+      "params": "string token"
+    },
+    "ConnectToListedServer": {
+      "return": "void",
+      "params": "int index"
+    },
+    "ConnectToServer": {
+      "return": "void",
+      "params": "string address, string key"
+    },
+    "Console_HasPermissionToPlayMultiplayer": {
+      "return": "bool",
+      "params": ""
+    },
+    "Console_IsOnline": {
+      "return": "bool",
+      "params": ""
+    },
+    "Console_IsSignedIn": {
+      "return": "bool",
+      "params": ""
+    },
+    "Console_SkippedSignIn": {
+      "return": "bool",
+      "params": ""
+    },
+    "CreateKeyBindingPanel": {
+      "return": "var",
+      "params": "var parentPanel, string name, asset resFile"
+    },
+    "CreateMenu": {
+      "return": "var",
+      "params": "string name, asset resFile"
+    },
+    "CreatePINTelemetryHeader": {
+      "return": "void",
+      "params": "int versionMajor, int versionMinor, table keyValuePairs"
+    },
+    "CreateServer": {
+      "return": "void",
+      "params": "string name, string description, string levelName, string playlistName, int visibilityMode"
+    },
+    "CreateVideoOptionsPanel": {
+      "return": "var",
+      "params": "var parentPanel, string name, asset resFile"
+    },
+    "CreateVisGroup": {
+      "return": "int",
+      "params": ""
+    },
+    "DeathHintsSettingIsEnabled": {
+      "return": "bool",
+      "params": ""
+    },
+    "DeregisterButtonPressedCallback": {
+      "return": "void",
+      "params": "buttonID, callback"
+    },
+    "DeregisterButtonReleasedCallback": {
+      "return": "void",
+      "params": "buttonID, callback"
+    },
+    "DeregisterStickMovedCallback": {
+      "return": "void",
+      "params": "axisID, callback"
+    },
+    "DestroyServer": {
+      "return": "void",
+      "params": ""
+    },
+    "DevLobbyIsFrozen": {
+      "return": "bool",
+      "params": ""
+    },
+    "DevP4Add": {
+      "return": "void",
+      "params": "string arg0"
+    },
+    "DevP4Checkout": {
+      "return": "void",
+      "params": "string arg0"
+    },
+    "DevTextBufferClear": {
+      "return": "void",
+      "params": ""
+    },
+    "DevTextBufferDumpToFile": {
+      "return": "bool",
+      "params": "string arg0"
+    },
+    "DevTextBufferWrite": {
+      "return": "void",
+      "params": "string arg0"
+    },
+    "Dev_CommandLineAddParm": {
+      "return": "void",
+      "params": "string arg0, string arg1"
+    },
+    "Dev_CommandLineHasParm": {
+      "return": "bool",
+      "params": "string arg0"
+    },
+    "Dev_CommandLineParmValue": {
+      "return": "string",
+      "params": "string arg0"
+    },
+    "Dev_CommandLineRemoveParm": {
+      "return": "void",
+      "params": "string arg0"
+    },
+    "Dev_GetAISettingAssetByKeyField_Global": {
+      "return": "asset",
+      "params": "string arg0, string arg1"
+    },
+    "Dev_GetAISettingByKeyField_Global": {
+      "return": "var",
+      "params": "string arg0, string arg1"
+    },
+    "DisableBackgroundMovie": {
+      "return": "void",
+      "params": ""
+    },
+    "DoIHaveBadRep": {
+      "return": "bool",
+      "params": ""
+    },
+    "DoInviteToBeFriend": {
+      "return": "bool",
+      "params": "string arg0"
+    },
+    "DoInviteToParty": {
+      "return": "bool",
+      "params": "array< string > to_be_invited"
+    },
+    "DoesCurrentCommunitySupportChat": {
+      "return": "bool",
+      "params": ""
+    },
+    "DoesCurrentCommunitySupportInvites": {
+      "return": "bool",
+      "params": ""
+    },
+    "DoesUserHaveTwitchPrimeReward": {
+      "return": "bool",
+      "params": "string arg0"
+    },
+    "Durango_CanInviteFriends": {
+      "return": "bool",
+      "params": ""
+    },
+    "Durango_CreatePartyOfOneIfRequired": {
+      "return": "void",
+      "params": ""
+    },
+    "Durango_GetErrorString": {
+      "return": "string",
+      "params": ""
+    },
+    "Durango_GetGameDisplayName": {
+      "return": "string",
+      "params": ""
+    },
+    "Durango_GetNumPartyMembers": {
+      "return": "int",
+      "params": ""
+    },
+    "Durango_GetXUID": {
+      "return": "string",
+      "params": ""
+    },
+    "Durango_GoToSplashScreen": {
+      "return": "void",
+      "params": ""
+    },
+    "Durango_InErrorScreen": {
+      "return": "bool",
+      "params": ""
+    },
+    "Durango_InSplashScreen": {
+      "return": "bool",
+      "params": ""
+    },
+    "Durango_InviteFriends": {
+      "return": "bool",
+      "params": ""
+    },
+    "Durango_IsControllerDisconnected": {
+      "return": "bool",
+      "params": ""
+    },
+    "Durango_IsDurango": {
+      "return": "bool",
+      "params": ""
+    },
+    "Durango_IsGuest": {
+      "return": "bool",
+      "params": ""
+    },
+    "Durango_IsJoinable": {
+      "return": "bool",
+      "params": ""
+    },
+    "Durango_IsSigningIn": {
+      "return": "bool",
+      "params": ""
+    },
+    "Durango_IsSuspended": {
+      "return": "bool",
+      "params": ""
+    },
+    "Durango_LeaveParty": {
+      "return": "void",
+      "params": ""
+    },
+    "Durango_OnLobbySessionStart": {
+      "return": "void",
+      "params": "int arg0, int arg1"
+    },
+    "Durango_OnMultiplayerRoundStart": {
+      "return": "void",
+      "params": "int arg0, int arg1, int arg2, int arg3, int arg4"
+    },
+    "Durango_OpenPartyApp": {
+      "return": "void",
+      "params": ""
+    },
+    "Durango_SetCollectiblesFound": {
+      "return": "void",
+      "params": "int arg0"
+    },
+    "Durango_SetGameProgress": {
+      "return": "void",
+      "params": "float arg0"
+    },
+    "Durango_SetSpProgress": {
+      "return": "void",
+      "params": "float arg0"
+    },
+    "Durango_ShowAccountPicker": {
+      "return": "void",
+      "params": ""
+    },
+    "Durango_ShowHelpWindow": {
+      "return": "bool",
+      "params": ""
+    },
+    "Durango_VerifyMultiplayerPermissions": {
+      "return": "void",
+      "params": ""
+    },
+    "EmitUISound": {
+      "return": "var",
+      "params": "string soundName"
+    },
+    "EnableBackgroundMovie": {
+      "return": "void",
+      "params": ""
+    },
+    "EverythingUnlockedConVarEnabled": {
+      "return": "bool",
+      "params": ""
+    },
+    "ExecConfig": {
+      "return": "void",
+      "params": "string arg0"
+    },
+    "ExponentialDeltaAngle": {
+      "return": "float",
+      "params": "float arg0, float arg1, float arg2, float arg3"
+    },
+    "FlashGameWindow": {
+      "return": "void",
+      "params": ""
+    },
+    "FocusDefaultMenuItem": {
+      "return": "void",
+      "params": "var arg0"
+    },
+    "ForceUpdateHUDAnimations": {
+      "return": "void",
+      "params": ""
+    },
+    "ForceVGUIFocusUpdate": {
+      "return": "void",
+      "params": ""
+    },
+    "GRX_CraftItem": {
+      "return": "void",
+      "params": "int queryScriptId, int itemIdx"
+    },
+    "GRX_GetConsumableCount": {
+      "return": "int",
+      "params": "int itemIdx"
+    },
+    "GRX_GetPackCount": {
+      "return": "int",
+      "params": "int itemIdx"
+    },
+    "GRX_GetUserInfo": {
+      "return": "GRXUserInfo",
+      "params": ""
+    },
+    "GRX_HasItem": {
+      "return": "bool",
+      "params": "int itemIdx"
+    },
+    "GRX_OpenPack": {
+      "return": "void",
+      "params": "int queryScriptId, int itemIdx"
+    },
+    "GRX_PurchaseStoreOffer": {
+      "return": "void",
+      "params": "int queryScriptId, int queryGoal, int purchaseQuantity, array< int > itemIdx, array< int > GRX_CURRENCY_"
+    },
+    "GRX_RegisterItem": {
+      "return": "int",
+      "params": "string itemAlias, int GRX_ITEMFLAVORMODE_"
+    },
+    "GetAssetFromString": {
+      "return": "asset",
+      "params": "string assetPath"
+    },
+    "GetAvailableMaps": {
+      "return": "array< string >",
+      "params": ""
+    },
+    "GetAvailablePlaylists": {
+      "return": "array< string >",
+      "params": ""
+    },
+    "GetBackendError": {
+      "return": "BackendError",
+      "params": ""
+    },
+    "GetBrowseResultCount": {
+      "return": "int",
+      "params": ""
+    },
+    "GetBrowseResultStartIndex": {
+      "return": "int",
+      "params": ""
+    },
+    "GetBugReproNum": {
+      "return": "int",
+      "params": ""
+    },
+    "GetChatroomMicStatus": {
+      "return": "int",
+      "params": "string arg0"
+    },
+    "GetChatroomTalkerName": {
+      "return": "string",
+      "params": "int arg0"
+    },
+    "GetCommunitySettings": {
+      "return": "CommunitySettings ornull",
+      "params": "int"
+    },
+    "GetConVarBool": {
+      "return": "bool",
+      "params": "string arg0"
+    },
+    "GetConVarFloat": {
+      "return": "float",
+      "params": "string arg0"
+    },
+    "GetConVarInt": {
+      "return": "int",
+      "params": "string arg0"
+    },
+    "GetConVarString": {
+      "return": "string",
+      "params": "string arg0"
+    },
+    "GetCurrentCommunityId": {
+      "return": "int",
+      "params": ""
+    },
+    "GetCurrentCommunityMembershipLevel": {
+      "return": "string",
+      "params": ""
+    },
+    "GetCurrentCommunityName": {
+      "return": "string ornull",
+      "params": ""
+    },
+    "GetCurrentCommunityPopulation": {
+      "return": "int",
+      "params": ""
+    },
+    "GetCurrentEULAVersion": {
+      "return": "int",
+      "params": ""
+    },
+    "GetCurrentFaction": {
+      "return": "string",
+      "params": ""
+    },
+    "GetCurrentPlaylistGamemodeByIndex": {
+      "return": "string",
+      "params": "int arg0"
+    },
+    "GetCurrentPlaylistGamemodeByIndexMapByIndex": {
+      "return": "string",
+      "params": "int arg0, int arg1"
+    },
+    "GetCurrentPlaylistGamemodeByIndexMapsCount": {
+      "return": "int",
+      "params": "int arg0"
+    },
+    "GetCurrentPlaylistGamemodeByIndexVar": {
+      "return": "string",
+      "params": "int arg0, string arg1, bool arg2"
+    },
+    "GetCurrentPlaylistGamemodesCount": {
+      "return": "int",
+      "params": ""
+    },
+    "GetCurrentPlaylistMapsCount": {
+      "return": "int",
+      "params": ""
+    },
+    "GetCurrentPlaylistName": {
+      "return": "string",
+      "params": ""
+    },
+    "GetCurrentPlaylistVarBool": {
+      "return": "bool",
+      "params": "string arg0, bool arg1"
+    },
+    "GetCurrentPlaylistVarFloat": {
+      "return": "float",
+      "params": "string arg0, float arg1"
+    },
+    "GetCurrentPlaylistVarInt": {
+      "return": "int",
+      "params": "string arg0, int arg1"
+    },
+    "GetCurrentPlaylistVarOrUseValueOriginal": {
+      "return": "string",
+      "params": "string arg0, string arg1"
+    },
+    "GetCurrentPlaylistVarString": {
+      "return": "string",
+      "params": "string arg0, string arg1"
+    },
+    "GetCursorPosition": {
+      "return": "vector",
+      "params": ""
+    },
+    "GetCursorRui": {
+      "return": "var",
+      "params": ""
+    },
+    "GetDamageIndicatorStyle_Pilot": {
+      "return": "int",
+      "params": ""
+    },
+    "GetDamageIndicatorStyle_Titan": {
+      "return": "int",
+      "params": ""
+    },
+    "GetDataTable": {
+      "return": "var",
+      "params": "asset datatablepath"
+    },
+    "GetDataTableAsset": {
+      "return": "asset",
+      "params": "var datatable, int row, int column"
+    },
+    "GetDataTableBool": {
+      "return": "bool",
+      "params": "var datatable, int row, int column"
+    },
+    "GetDataTableColumnByName": {
+      "return": "int",
+      "params": "var datatable, string columnName"
+    },
+    "GetDataTableFloat": {
+      "return": "float",
+      "params": "var datatable, int row, int column"
+    },
+    "GetDataTableInt": {
+      "return": "int",
+      "params": "var datatable, int row, int column"
+    },
+    "GetDataTableRowGreaterThanOrEqualToFloatValue": {
+      "return": "int",
+      "params": "var datatable, int column, float value"
+    },
+    "GetDataTableRowGreaterThanOrEqualToIntValue": {
+      "return": "int",
+      "params": "var datatable, int column, int value"
+    },
+    "GetDataTableRowLessThanOrEqualToFloatValue": {
+      "return": "int",
+      "params": "var datatable, int column, float value"
+    },
+    "GetDataTableRowLessThanOrEqualToIntValue": {
+      "return": "int",
+      "params": "var datatable, int column, int value"
+    },
+    "GetDataTableRowMatchingAssetValue": {
+      "return": "int",
+      "params": "var datatable, int column, asset value"
+    },
+    "GetDataTableRowMatchingBoolValue": {
+      "return": "int",
+      "params": "var datatable, int column, bool value"
+    },
+    "GetDataTableRowMatchingFloatValue": {
+      "return": "int",
+      "params": "var datatable, int column, float value"
+    },
+    "GetDataTableRowMatchingIntValue": {
+      "return": "int",
+      "params": "var datatable, int column, int value"
+    },
+    "GetDataTableRowMatchingStringValue": {
+      "return": "int",
+      "params": "var datatable, int column, string value"
+    },
+    "GetDataTableRowMatchingVectorValue": {
+      "return": "int",
+      "params": "var datatable, int column, vector value"
+    },
+    "GetDataTableString": {
+      "return": "string",
+      "params": "var datatable, int row, int column"
+    },
+    "GetDataTableVector": {
+      "return": "vector",
+      "params": "var datatable, int row, int column"
+    },
+    "GetDatacenterDownloadStatusCode": {
+      "return": "int",
+      "params": ""
+    },
+    "GetDatacenterMinPing": {
+      "return": "int",
+      "params": ""
+    },
+    "GetDatacenterName": {
+      "return": "string",
+      "params": ""
+    },
+    "GetDatacenterPacketLoss": {
+      "return": "int",
+      "params": ""
+    },
+    "GetDatacenterPing": {
+      "return": "int",
+      "params": ""
+    },
+    "GetDatacenterSelectedReasonSymbol": {
+      "return": "string",
+      "params": ""
+    },
+    "GetDatatableRowCount": {
+      "return": "int",
+      "params": "var datatable"
+    },
+    "GetDeveloperLevel": {
+      "return": "int",
+      "params": ""
+    },
+    "GetDpadNavigationActive": {
+      "return": "bool",
+      "params": ""
+    },
+    "GetEULAVersionAccepted": {
+      "return": "int",
+      "params": ""
+    },
+    "GetElementsByClassname": {
+      "return": "array< var >",
+      "params": "var menu, string classname"
+    },
+    "GetEntitlementBalances": {
+      "return": "array< int >",
+      "params": "array< int >"
+    },
+    "GetEntitlementOriginalPricesAsStr": {
+      "return": "array< string >",
+      "params": "array< int >"
+    },
+    "GetEntitlementPricesAsInt": {
+      "return": "array< int >",
+      "params": "array< int >"
+    },
+    "GetEntitlementPricesAsStr": {
+      "return": "array< string >",
+      "params": "array< int >"
+    },
+    "GetFadeParams": {
+      "return": "var",
+      "params": ""
+    },
+    "GetFocus": {
+      "return": "var",
+      "params": ""
+    },
+    "GetFriendInfo": {
+      "return": "CommunityFriends",
+      "params": ""
+    },
+    "GetFriendInfoAndPresence": {
+      "return": "CommunityFriendsWithPresence",
+      "params": ""
+    },
+    "GetGameFullyInstalledProgress": {
+      "return": "float",
+      "params": ""
+    },
+    "GetGamemodeVarOrUseValue": {
+      "return": "string",
+      "params": "string arg0, string arg1, string arg2"
+    },
+    "GetGen": {
+      "return": "int",
+      "params": ""
+    },
+    "GetGlobalNetBool": {
+      "return": "bool",
+      "params": "string arg0"
+    },
+    "GetGlobalNetEnt": {
+      "return": "entity",
+      "params": "string arg0"
+    },
+    "GetGlobalNetFloat": {
+      "return": "float",
+      "params": "string arg0"
+    },
+    "GetGlobalNetInt": {
+      "return": "int",
+      "params": "string arg0"
+    },
+    "GetGlobalNetTime": {
+      "return": "float",
+      "params": "string arg0"
+    },
+    "GetGlobalSettingsAsset": {
+      "return": "asset",
+      "params": "asset arg0, string arg1"
+    },
+    "GetGlobalSettingsBool": {
+      "return": "bool",
+      "params": "asset arg0, string arg1"
+    },
+    "GetGlobalSettingsFloat": {
+      "return": "float",
+      "params": "asset arg0, string arg1"
+    },
+    "GetGlobalSettingsInt": {
+      "return": "int",
+      "params": "asset arg0, string arg1"
+    },
+    "GetGlobalSettingsString": {
+      "return": "string",
+      "params": "asset arg0, string arg1"
+    },
+    "GetGlobalSettingsStringAsAsset": {
+      "return": "asset",
+      "params": "asset arg0, string arg1"
+    },
+    "GetGlobalSettingsVector": {
+      "return": "vector",
+      "params": "asset arg0, string arg1"
+    },
+    "GetHappyHourMeritsLeft": {
+      "return": "int",
+      "params": ""
+    },
+    "GetHappyHourStatus": {
+      "return": "string",
+      "params": ""
+    },
+    "GetHiddenServerName": {
+      "return": "string",
+      "params": "string token"
+    },
+    "GetHitgroupForHitboxOnEntity": {
+      "return": "int",
+      "params": "var arg0, int arg1"
+    },
+    "GetIntroViewedVersion": {
+      "return": "int",
+      "params": ""
+    },
+    "GetJoyInvert": {
+      "return": "bool",
+      "params": ""
+    },
+    "GetKeyCodeForBinding": {
+      "return": "int",
+      "params": "string arg0"
+    },
+    "GetKeyHeldBinding": {
+      "return": "string",
+      "params": "int arg0"
+    },
+    "GetKeyTappedBinding": {
+      "return": "string",
+      "params": "int arg0"
+    },
+    "GetLanguage": {
+      "return": "string",
+      "params": ""
+    },
+    "GetLevel": {
+      "return": "int",
+      "params": ""
+    },
+    "GetLevelForXP": {
+      "return": "int",
+      "params": "int arg0"
+    },
+    "GetLobbyDevString": {
+      "return": "string",
+      "params": ""
+    },
+    "GetLobbyTeamsShowAsBalanced": {
+      "return": "bool",
+      "params": ""
+    },
+    "GetLobbyType": {
+      "return": "string",
+      "params": ""
+    },
+    "GetLocalClientPlayer": {
+      "return": "entity",
+      "params": ""
+    },
+    "GetMMDF": {
+      "return": "int",
+      "params": ""
+    },
+    "GetMainMenuPromos": {
+      "return": "MainMenuPromos",
+      "params": ""
+    },
+    "GetMatchmakingCurrentDatacenterETA": {
+      "return": "MatchmakingDatacenterETA",
+      "params": "string playlistName"
+    },
+    "GetMatchmakingCurrentRankedDatacenterETA": {
+      "return": "MatchmakingDatacenterETA",
+      "params": "string playlistName"
+    },
+    "GetMatchmakingDatacenterETAs": {
+      "return": "array< MatchmakingDatacenterETA >",
+      "params": "string playlistName"
+    },
+    "GetMaxPlayersForPlaylistName": {
+      "return": "int",
+      "params": "string arg0"
+    },
+    "GetMaxTeamsForPlaylistName": {
+      "return": "int",
+      "params": "string arg0"
+    },
+    "GetMenuWasMultiplayerPlayedLast": {
+      "return": "bool",
+      "params": ""
+    },
+    "GetMouseFocus": {
+      "return": "var",
+      "params": ""
+    },
+    "GetMusicReducedSetting": {
+      "return": "bool",
+      "params": ""
+    },
+    "GetMyMatchmakingStatus": {
+      "return": "string",
+      "params": ""
+    },
+    "GetMyMatchmakingStatusParam": {
+      "return": "string",
+      "params": "int arg0"
+    },
+    "GetMyUserInfo": {
+      "return": "CommunityUserInfo ornull",
+      "params": "string, string, string"
+    },
+    "GetNetworkedVariableIndex": {
+      "return": "int",
+      "params": "string name"
+    },
+    "GetNumFakeClients": {
+      "return": "int",
+      "params": ""
+    },
+    "GetNumHumanPlayers": {
+      "return": "int",
+      "params": ""
+    },
+    "GetOpenInvite": {
+      "return": "OpenInvite",
+      "params": ""
+    },
+    "GetPINNucleusId": {
+      "return": "string",
+      "params": ""
+    },
+    "GetPINNucleusPid": {
+      "return": "string",
+      "params": ""
+    },
+    "GetPINPlatformId": {
+      "return": "string",
+      "params": ""
+    },
+    "GetPINPlatformName": {
+      "return": "string",
+      "params": ""
+    },
+    "GetPINTitleId": {
+      "return": "string",
+      "params": ""
+    },
+    "GetParentMenu": {
+      "return": "var",
+      "params": "var arg0"
+    },
+    "GetParty": {
+      "return": "Party",
+      "params": ""
+    },
+    "GetPartyLeaderName": {
+      "return": "string",
+      "params": ""
+    },
+    "GetPartySize": {
+      "return": "int",
+      "params": ""
+    },
+    "GetPersistentDataDefScriptVersion": {
+      "return": "int",
+      "params": ""
+    },
+    "GetPersistentVar": {
+      "return": "result",
+      "params": "\"variableName\""
+    },
+    "GetPersistentVarAsInt": {
+      "return": "int",
+      "params": "\"variableName\""
+    },
+    "GetPlayerHardware": {
+      "return": "string",
+      "params": ""
+    },
+    "GetPlayerName": {
+      "return": "string",
+      "params": ""
+    },
+    "GetPlayerNameWithClanTag": {
+      "return": "string",
+      "params": ""
+    },
+    "GetPlayerPINPlatformName": {
+      "return": "string",
+      "params": ""
+    },
+    "GetPlayerPINTitleId": {
+      "return": "string",
+      "params": ""
+    },
+    "GetPlayerUID": {
+      "return": "string",
+      "params": ""
+    },
+    "GetPlaylistCount": {
+      "return": "int",
+      "params": ""
+    },
+    "GetPlaylistDisplayName": {
+      "return": "string",
+      "params": "string arg0"
+    },
+    "GetPlaylistGamemodeByIndex": {
+      "return": "string",
+      "params": "string arg0, int arg1"
+    },
+    "GetPlaylistGamemodeByIndexMapByIndex": {
+      "return": "string",
+      "params": "string arg0, int arg1, int arg2"
+    },
+    "GetPlaylistGamemodeByIndexMapsCount": {
+      "return": "int",
+      "params": "string arg0, int arg1"
+    },
+    "GetPlaylistGamemodeByIndexVar": {
+      "return": "string",
+      "params": "string arg0, int arg1, string arg2"
+    },
+    "GetPlaylistGamemodesCount": {
+      "return": "int",
+      "params": "string arg0"
+    },
+    "GetPlaylistMapsCount": {
+      "return": "int",
+      "params": "string arg0"
+    },
+    "GetPlaylistName": {
+      "return": "string ornull",
+      "params": "int arg0"
+    },
+    "GetPlaylistVarBool": {
+      "return": "bool",
+      "params": "string arg0, string arg1, bool arg2"
+    },
+    "GetPlaylistVarFloat": {
+      "return": "float",
+      "params": "string arg0, string arg1, float arg2"
+    },
+    "GetPlaylistVarInt": {
+      "return": "int",
+      "params": "string arg0, string arg1, int arg2"
+    },
+    "GetPlaylistVarOrUseValueOriginal": {
+      "return": "string",
+      "params": "string arg0, string arg1, string arg2"
+    },
+    "GetPlaylistVarOverrideNameByIndex": {
+      "return": "string",
+      "params": "int arg0"
+    },
+    "GetPlaylistVarOverridesCount": {
+      "return": "int",
+      "params": ""
+    },
+    "GetPlaylistVarString": {
+      "return": "string",
+      "params": "string arg0, string arg1, string arg2"
+    },
+    "GetPromoData": {
+      "return": "string",
+      "params": "int slotType"
+    },
+    "GetPublicGameVersion": {
+      "return": "string",
+      "params": ""
+    },
+    "GetRandom3DPointIn2DCircle": {
+      "return": "vector",
+      "params": "radius, base3D_or_null"
+    },
+    "GetRank": {
+      "return": "int",
+      "params": ""
+    },
+    "GetRankedPlayDisplayEnabled": {
+      "return": "bool",
+      "params": ""
+    },
+    "GetRankedPlayVoiceEnabled": {
+      "return": "bool",
+      "params": ""
+    },
+    "GetRemoteMatchInfo": {
+      "return": "RemoteMatchInfo",
+      "params": ""
+    },
+    "GetSDKVersion": {
+      "return": "string",
+      "params": ""
+    },
+    "GetSafeAreaScaleSetting": {
+      "return": "float",
+      "params": ""
+    },
+    "GetServerCount": {
+      "return": "int",
+      "params": ""
+    },
+    "GetServerCurrentPlayers": {
+      "return": "int",
+      "params": "int index"
+    },
+    "GetServerDescription": {
+      "return": "string",
+      "params": "int index"
+    },
+    "GetServerID": {
+      "return": "string",
+      "params": ""
+    },
+    "GetServerMap": {
+      "return": "string",
+      "params": "int index"
+    },
+    "GetServerMaxPlayers": {
+      "return": "int",
+      "params": "int index"
+    },
+    "GetServerName": {
+      "return": "string",
+      "params": "int index"
+    },
+    "GetServerPlaylist": {
+      "return": "string",
+      "params": "int index"
+    },
+    "GetSettingsArrayElem": {
+      "return": "var",
+      "params": "var settingsArray, int index"
+    },
+    "GetSettingsArraySize": {
+      "return": "int",
+      "params": "var settingsArray"
+    },
+    "GetSettingsAssetForUniqueId": {
+      "return": "asset",
+      "params": "int uniqueId"
+    },
+    "GetSettingsBlockArray": {
+      "return": "var",
+      "params": "var settingsBlock, string fieldName"
+    },
+    "GetSettingsBlockAsset": {
+      "return": "asset",
+      "params": "var settingsBlock, string fieldName"
+    },
+    "GetSettingsBlockBool": {
+      "return": "bool",
+      "params": "var settingsBlock, string fieldName"
+    },
+    "GetSettingsBlockFloat": {
+      "return": "float",
+      "params": "var settingsBlock, string fieldName"
+    },
+    "GetSettingsBlockForAsset": {
+      "return": "var",
+      "params": "asset settingsAssetName"
+    },
+    "GetSettingsBlockInt": {
+      "return": "int",
+      "params": "var settingsBlock, string fieldName"
+    },
+    "GetSettingsBlockString": {
+      "return": "string",
+      "params": "var settingsBlock, string fieldName"
+    },
+    "GetSettingsBlockStringAsAsset": {
+      "return": "asset",
+      "params": "var settingsBlock, string fieldName"
+    },
+    "GetSettingsBlockVector": {
+      "return": "vector",
+      "params": "var settingsBlock, string fieldName"
+    },
+    "GetSoundDuration": {
+      "return": "float",
+      "params": "string arg0"
+    },
+    "GetSoundVolume": {
+      "return": "float",
+      "params": ""
+    },
+    "GetSteamAccountStatus": {
+      "return": "int",
+      "params": ""
+    },
+    "GetTeam": {
+      "return": "int",
+      "params": ""
+    },
+    "GetTeamMicStatus": {
+      "return": "int",
+      "params": "string arg0"
+    },
+    "GetTeamPendingPlayersConnecting": {
+      "return": "int",
+      "params": "int arg0"
+    },
+    "GetTeamPendingPlayersLoading": {
+      "return": "int",
+      "params": "int arg0"
+    },
+    "GetTeamPendingPlayersReserved": {
+      "return": "int",
+      "params": "int arg0"
+    },
+    "GetTeamSize": {
+      "return": "int",
+      "params": "int arg0"
+    },
+    "GetTooltipRui": {
+      "return": "var",
+      "params": ""
+    },
+    "GetTotalPendingPlayersConnecting": {
+      "return": "int",
+      "params": ""
+    },
+    "GetTotalPendingPlayersLoading": {
+      "return": "int",
+      "params": ""
+    },
+    "GetTotalPendingPlayersReserved": {
+      "return": "int",
+      "params": ""
+    },
+    "GetUniqueIdForSettingsAsset": {
+      "return": "int",
+      "params": "asset settingsAssetName"
+    },
+    "GetUnixTimestamp": {
+      "return": "int",
+      "params": ""
+    },
+    "GetUserInfo": {
+      "return": "CommunityUserInfo ornull",
+      "params": "string, string"
+    },
+    "GetUserInfoForRankedPeriod": {
+      "return": "CommunityUserInfo ornull",
+      "params": "string, string, string"
+    },
+    "GetWeaponInfoFileKeyFieldAsset_Global": {
+      "return": "asset",
+      "params": "string weaponname, string key"
+    },
+    "GetWeaponInfoFileKeyFieldAsset_WithMods_Global": {
+      "return": "asset",
+      "params": "string weaponName, array< string > modArray, string key"
+    },
+    "GetWeaponInfoFileKeyField_Global": {
+      "return": "var",
+      "params": "string arg0, string arg1"
+    },
+    "GetWeaponInfoFileKeyField_WithMods_Global": {
+      "return": "var",
+      "params": "string weaponName, array< string > modArray, string key"
+    },
+    "GetWeaponMods_Global": {
+      "return": "array< string >",
+      "params": "string weaponName"
+    },
+    "GetXP": {
+      "return": "int",
+      "params": ""
+    },
+    "Graph": {
+      "return": "float",
+      "params": "float arg0, float arg1, float arg2, float arg3, float arg4"
+    },
+    "GraphCapped": {
+      "return": "float",
+      "params": "float arg0, float arg1, float arg2, float arg3, float arg4"
+    },
+    "GraphCappedVector": {
+      "return": "vector",
+      "params": "float arg0, float arg1, float arg2, vector arg3, vector arg4"
+    },
+    "HasNonFullyInstalledAssetsLoaded": {
+      "return": "bool",
+      "params": ""
+    },
+    "HideGameCursor": {
+      "return": "void",
+      "params": ""
+    },
+    "HidePlayerHint": {
+      "return": "void",
+      "params": "string arg0"
+    },
+    "HideTooltipRui": {
+      "return": "void",
+      "params": ""
+    },
+    "HideVideos": {
+      "return": "void",
+      "params": "int arg0"
+    },
+    "HudChat_ClearTextFromAllChatPanels": {
+      "return": "void",
+      "params": ""
+    },
+    "HudChat_HasAnyMessageModeStoppedRecently": {
+      "return": "bool",
+      "params": ""
+    },
+    "Hud_AddEventHandler": {
+      "return": "void",
+      "params": "var arg0, int arg1, var arg2"
+    },
+    "Hud_AddKeyPressHandler": {
+      "return": "void",
+      "params": "var hudelem, bool functionref( var hudelem, int keyId, bool isDown ) handlerFunc"
+    },
+    "Hud_ClearCommandHandler": {
+      "return": "void",
+      "params": "var arg0"
+    },
+    "Hud_ClearPulsate": {
+      "return": "void",
+      "params": "var arg0"
+    },
+    "Hud_ClearWorldOrigin": {
+      "return": "void",
+      "params": "var arg0"
+    },
+    "Hud_ColorOverTime": {
+      "return": "void",
+      "params": "r, g, b, a, duration, [interpolator]"
+    },
+    "Hud_ColorOverTimeDelayed": {
+      "return": "void",
+      "params": "r, g, b, a, duration, delay, [interpolator]"
+    },
+    "Hud_Destroy": {
+      "return": "void",
+      "params": "var arg0"
+    },
+    "Hud_DialogList_AddListItem": {
+      "return": "void",
+      "params": "var arg0, string arg1, string arg2"
+    },
+    "Hud_DisableAutoText": {
+      "return": "void",
+      "params": "var arg0"
+    },
+    "Hud_DisableKeyBindingIcons": {
+      "return": "void",
+      "params": "var arg0"
+    },
+    "Hud_EnableAutoText": {
+      "return": "void",
+      "params": "var arg0"
+    },
+    "Hud_EnableKeyBindingIcons": {
+      "return": "void",
+      "params": "var arg0"
+    },
+    "Hud_FadeOverTime": {
+      "return": "void",
+      "params": "a, duration, [interpolator]"
+    },
+    "Hud_FadeOverTimeDelayed": {
+      "return": "void",
+      "params": "a, duration, delay, [interpolator]"
+    },
+    "Hud_GetAbsPos": {
+      "return": "var",
+      "params": "var arg0"
+    },
+    "Hud_GetAbsX": {
+      "return": "int",
+      "params": "var arg0"
+    },
+    "Hud_GetAbsY": {
+      "return": "int",
+      "params": "var arg0"
+    },
+    "Hud_GetAlpha": {
+      "return": "int",
+      "params": "var arg0"
+    },
+    "Hud_GetBarProgress": {
+      "return": "float",
+      "params": "var arg0"
+    },
+    "Hud_GetBaseAlpha": {
+      "return": "int",
+      "params": "var arg0"
+    },
+    "Hud_GetBaseColor": {
+      "return": "var",
+      "params": "var arg0"
+    },
+    "Hud_GetBaseHeight": {
+      "return": "int",
+      "params": "var arg0"
+    },
+    "Hud_GetBasePos": {
+      "return": "var",
+      "params": "var arg0"
+    },
+    "Hud_GetBaseSize": {
+      "return": "var",
+      "params": "var arg0"
+    },
+    "Hud_GetBaseWidth": {
+      "return": "int",
+      "params": "var arg0"
+    },
+    "Hud_GetBaseX": {
+      "return": "int",
+      "params": "var arg0"
+    },
+    "Hud_GetBaseY": {
+      "return": "int",
+      "params": "var arg0"
+    },
+    "Hud_GetChild": {
+      "return": "var",
+      "params": "var arg0, string arg1"
+    },
+    "Hud_GetColor": {
+      "return": "var",
+      "params": "var arg0"
+    },
+    "Hud_GetCursorPriority": {
+      "return": "int",
+      "params": "var arg0"
+    },
+    "Hud_GetDialogListItemCount": {
+      "return": "int",
+      "params": "var arg0"
+    },
+    "Hud_GetDialogListSelectionIndex": {
+      "return": "int",
+      "params": "var arg0"
+    },
+    "Hud_GetDialogListSelectionValue": {
+      "return": "string",
+      "params": "var arg0"
+    },
+    "Hud_GetDialogListValueIsNonDefault": {
+      "return": "bool",
+      "params": "var arg0"
+    },
+    "Hud_GetHeight": {
+      "return": "int",
+      "params": "var arg0"
+    },
+    "Hud_GetHudName": {
+      "return": "string",
+      "params": "var arg0"
+    },
+    "Hud_GetListItem": {
+      "return": "var",
+      "params": "var arg0, int arg1"
+    },
+    "Hud_GetListPanelRowCount": {
+      "return": "int",
+      "params": "var arg0"
+    },
+    "Hud_GetListPanelSelectedItem": {
+      "return": "string",
+      "params": "var arg0"
+    },
+    "Hud_GetListPanelSelectionRowNum": {
+      "return": "int",
+      "params": "var arg0"
+    },
+    "Hud_GetListSelectedItem": {
+      "return": "var",
+      "params": "var arg0"
+    },
+    "Hud_GetListSize": {
+      "return": "int",
+      "params": "var arg0"
+    },
+    "Hud_GetPanelAlpha": {
+      "return": "int",
+      "params": "var arg0"
+    },
+    "Hud_GetParent": {
+      "return": "var",
+      "params": "var arg0"
+    },
+    "Hud_GetParentRelativePos": {
+      "return": "var",
+      "params": "var arg0"
+    },
+    "Hud_GetPos": {
+      "return": "var",
+      "params": "var arg0"
+    },
+    "Hud_GetRotation": {
+      "return": "float",
+      "params": "var arg0"
+    },
+    "Hud_GetRui": {
+      "return": "var",
+      "params": "var hudElem"
+    },
+    "Hud_GetScaleX": {
+      "return": "float",
+      "params": "var arg0"
+    },
+    "Hud_GetScaleY": {
+      "return": "float",
+      "params": "var arg0"
+    },
+    "Hud_GetScriptID": {
+      "return": "string",
+      "params": "var arg0"
+    },
+    "Hud_GetSize": {
+      "return": "var",
+      "params": "var arg0"
+    },
+    "Hud_GetTextWidth": {
+      "return": "int",
+      "params": "var arg0"
+    },
+    "Hud_GetUTF8Text": {
+      "return": "string",
+      "params": "var arg0"
+    },
+    "Hud_GetVisGroupID": {
+      "return": "int",
+      "params": "var arg0"
+    },
+    "Hud_GetWidth": {
+      "return": "int",
+      "params": "var arg0"
+    },
+    "Hud_GetX": {
+      "return": "int",
+      "params": "var arg0"
+    },
+    "Hud_GetY": {
+      "return": "int",
+      "params": "var arg0"
+    },
+    "Hud_GotoRichTextStart": {
+      "return": "void",
+      "params": "var arg0"
+    },
+    "Hud_HandleEvent": {
+      "return": "void",
+      "params": "var arg0, int arg1"
+    },
+    "Hud_HasChild": {
+      "return": "bool",
+      "params": "var arg0, string arg1"
+    },
+    "Hud_Hide": {
+      "return": "void",
+      "params": "var arg0"
+    },
+    "Hud_HideOverTime": {
+      "return": "void",
+      "params": "duration, [interpolator]"
+    },
+    "Hud_HudElement": {
+      "return": "var",
+      "params": "var arg0, string arg1"
+    },
+    "Hud_InitGridButtons": {
+      "return": "void",
+      "params": "var hudelem, int"
+    },
+    "Hud_InitGridButtonsDetailed": {
+      "return": "void",
+      "params": "var hudelem, int, int, int"
+    },
+    "Hud_IsAboveBlur": {
+      "return": "bool",
+      "params": "var arg0"
+    },
+    "Hud_IsAutoText": {
+      "return": "bool",
+      "params": "var arg0"
+    },
+    "Hud_IsButtonToggled": {
+      "return": "bool",
+      "params": "var arg0"
+    },
+    "Hud_IsEnabled": {
+      "return": "bool",
+      "params": "var arg0"
+    },
+    "Hud_IsFocused": {
+      "return": "bool",
+      "params": "var arg0"
+    },
+    "Hud_IsLabel": {
+      "return": "bool",
+      "params": "var arg0"
+    },
+    "Hud_IsLocked": {
+      "return": "bool",
+      "params": "var arg0"
+    },
+    "Hud_IsNew": {
+      "return": "bool",
+      "params": "var arg0"
+    },
+    "Hud_IsOnScreen": {
+      "return": "bool",
+      "params": "var arg0"
+    },
+    "Hud_IsRuiPanel": {
+      "return": "bool",
+      "params": "var arg0"
+    },
+    "Hud_IsSelected": {
+      "return": "bool",
+      "params": "var arg0"
+    },
+    "Hud_IsVisible": {
+      "return": "bool",
+      "params": "var arg0"
+    },
+    "Hud_MoveOverTime": {
+      "return": "void",
+      "params": "x, y, duration, [interpolator]"
+    },
+    "Hud_OffsetOverTime": {
+      "return": "void",
+      "params": "x, y, duration, [interpolator]"
+    },
+    "Hud_OffsetX": {
+      "return": "void",
+      "params": "var arg0, int arg1"
+    },
+    "Hud_OffsetXOverTime": {
+      "return": "void",
+      "params": "x, duration, [interpolator]"
+    },
+    "Hud_OffsetY": {
+      "return": "void",
+      "params": "var arg0, int arg1"
+    },
+    "Hud_OffsetYOverTime": {
+      "return": "void",
+      "params": "y, duration, [interpolator]"
+    },
+    "Hud_RemoveEventHandler": {
+      "return": "void",
+      "params": "var arg0, int arg1, var arg2"
+    },
+    "Hud_ReturnToBaseColor": {
+      "return": "void",
+      "params": "var arg0"
+    },
+    "Hud_ReturnToBasePos": {
+      "return": "void",
+      "params": "var arg0"
+    },
+    "Hud_ReturnToBasePosOverTime": {
+      "return": "void",
+      "params": "var arg0, float arg1, int arg2"
+    },
+    "Hud_ReturnToBaseScaleOverTime": {
+      "return": "void",
+      "params": "var arg0, float arg1, int arg2"
+    },
+    "Hud_ReturnToBaseSize": {
+      "return": "void",
+      "params": "var arg0"
+    },
+    "Hud_RunAnimationCommand": {
+      "return": "void",
+      "params": "var arg0, string arg1, float arg2, float arg3, float arg4, int arg5, float arg6"
+    },
+    "Hud_RunAnimationScript": {
+      "return": "void",
+      "params": "var arg0, string arg1"
+    },
+    "Hud_ScaleOverTime": {
+      "return": "void",
+      "params": "wScale, hScale, duration, [interpolator]"
+    },
+    "Hud_ScrollToItemButton": {
+      "return": "void",
+      "params": "var hudelem, var button"
+    },
+    "Hud_ScrollToItemIndex": {
+      "return": "void",
+      "params": "var hudelem, int"
+    },
+    "Hud_SelectAll": {
+      "return": "void",
+      "params": "var arg0"
+    },
+    "Hud_SetADSFade": {
+      "return": "void",
+      "params": "var arg0, float arg1, float arg2, float arg3, float arg4"
+    },
+    "Hud_SetAboveBlur": {
+      "return": "void",
+      "params": "var arg0, bool arg1"
+    },
+    "Hud_SetAlpha": {
+      "return": "void",
+      "params": "var arg0, int arg1"
+    },
+    "Hud_SetAutoText": {
+      "return": "void",
+      "params": "var arg0, string arg1, int arg2, float arg3"
+    },
+    "Hud_SetAutoTextCountTo": {
+      "return": "void",
+      "params": "var arg0, string arg1, float arg2, float arg3, float arg4"
+    },
+    "Hud_SetAutoTextEntity": {
+      "return": "void",
+      "params": "var arg0, string arg1, int arg2, entity arg3"
+    },
+    "Hud_SetAutoTextVector": {
+      "return": "void",
+      "params": "var arg0, string arg1, int arg2, vector arg3"
+    },
+    "Hud_SetAutoTextWithAlternates": {
+      "return": "void",
+      "params": "var arg0, string arg1, string arg2, string arg3, int arg4, float arg5"
+    },
+    "Hud_SetBarChangeDir": {
+      "return": "void",
+      "params": "var arg0, int arg1"
+    },
+    "Hud_SetBarChangeDuration": {
+      "return": "void",
+      "params": "var arg0, float arg1"
+    },
+    "Hud_SetBarChangeStyle": {
+      "return": "void",
+      "params": "var arg0, int arg1"
+    },
+    "Hud_SetBarInset": {
+      "return": "void",
+      "params": "var arg0, int arg1"
+    },
+    "Hud_SetBarMargin": {
+      "return": "void",
+      "params": "var arg0, int arg1"
+    },
+    "Hud_SetBarProgress": {
+      "return": "void",
+      "params": "var arg0, float arg1"
+    },
+    "Hud_SetBarProgressAndRate": {
+      "return": "void",
+      "params": "var arg0, float arg1, float arg2"
+    },
+    "Hud_SetBarProgressDirection": {
+      "return": "void",
+      "params": "var arg0, int arg1"
+    },
+    "Hud_SetBarProgressOverTime": {
+      "return": "void",
+      "params": "var arg0, float arg1, float arg2, float arg3"
+    },
+    "Hud_SetBarProgressRemap": {
+      "return": "void",
+      "params": "var arg0, float arg1, float arg2, float arg3, float arg4"
+    },
+    "Hud_SetBarProgressSource": {
+      "return": "void",
+      "params": "var arg0, int arg1"
+    },
+    "Hud_SetBarProgressSourceEntity": {
+      "return": "void",
+      "params": "var arg0, entity arg1"
+    },
+    "Hud_SetBarSegmentFill": {
+      "return": "void",
+      "params": "var arg0, int arg1"
+    },
+    "Hud_SetBarSegmentInfo": {
+      "return": "void",
+      "params": "var arg0, int arg1, int arg2"
+    },
+    "Hud_SetBaseAlpha": {
+      "return": "void",
+      "params": "var arg0, int arg1"
+    },
+    "Hud_SetBaseColor": {
+      "return": "void",
+      "params": "var arg0, int arg1, int arg2, int arg3, int arg4"
+    },
+    "Hud_SetBasePos": {
+      "return": "void",
+      "params": "var arg0, int arg1, int arg2"
+    },
+    "Hud_SetBaseSize": {
+      "return": "void",
+      "params": "var arg0, int arg1, int arg2"
+    },
+    "Hud_SetButtonNotPressed": {
+      "return": "bool",
+      "params": "var arg0"
+    },
+    "Hud_SetButtonPressed": {
+      "return": "bool",
+      "params": "var arg0"
+    },
+    "Hud_SetClampBounds": {
+      "return": "void",
+      "params": "var arg0, float arg1, float arg2"
+    },
+    "Hud_SetClampToScreen": {
+      "return": "void",
+      "params": "var arg0, int arg1"
+    },
+    "Hud_SetColor": {
+      "return": "void",
+      "params": ""
+    },
+    "Hud_SetColorBG": {
+      "return": "void",
+      "params": ""
+    },
+    "Hud_SetCommandHandler": {
+      "return": "void",
+      "params": "var arg0, var arg1"
+    },
+    "Hud_SetCounterscrollScale": {
+      "return": "void",
+      "params": "var arg0, float arg1, float arg2"
+    },
+    "Hud_SetCursorPriority": {
+      "return": "void",
+      "params": "var arg0, int arg1"
+    },
+    "Hud_SetCursorVelocityModifier": {
+      "return": "void",
+      "params": "var arg0, float arg1"
+    },
+    "Hud_SetDialogListSelectionIndex": {
+      "return": "void",
+      "params": "var arg0, int arg1"
+    },
+    "Hud_SetDialogListSelectionValue": {
+      "return": "void",
+      "params": "var arg0, string arg1"
+    },
+    "Hud_SetDistanceFade": {
+      "return": "void",
+      "params": "var arg0, float arg1, float arg2, float arg3, float arg4"
+    },
+    "Hud_SetDrawTextRui": {
+      "return": "void",
+      "params": "var arg0, string arg1"
+    },
+    "Hud_SetEnabled": {
+      "return": "void",
+      "params": "var arg0, bool arg1"
+    },
+    "Hud_SetEntity": {
+      "return": "void",
+      "params": "var arg0, entity arg1, vector arg2, float arg3, float arg4"
+    },
+    "Hud_SetEntityOverhead": {
+      "return": "void",
+      "params": "var arg0, entity arg1, vector arg2, float arg3, float arg4"
+    },
+    "Hud_SetFOVFade": {
+      "return": "void",
+      "params": "var arg0, float arg1, float arg2, float arg3, float arg4"
+    },
+    "Hud_SetFocused": {
+      "return": "bool",
+      "params": "var arg0"
+    },
+    "Hud_SetGamemodeIdx": {
+      "return": "void",
+      "params": "var arg0, int arg1"
+    },
+    "Hud_SetHeight": {
+      "return": "void",
+      "params": "var arg0, int arg1"
+    },
+    "Hud_SetHideOnEntityOverheadCloak": {
+      "return": "void",
+      "params": "var arg0, bool arg1"
+    },
+    "Hud_SetImage": {
+      "return": "void",
+      "params": "var hudelem, asset"
+    },
+    "Hud_SetKeyBindingIconScale": {
+      "return": "void",
+      "params": "var arg0, float arg1"
+    },
+    "Hud_SetLabelImage": {
+      "return": "void",
+      "params": "var hudelem, asset, bool rightSide"
+    },
+    "Hud_SetLocked": {
+      "return": "void",
+      "params": "var arg0, bool arg1"
+    },
+    "Hud_SetNavDown": {
+      "return": "void",
+      "params": "var arg0, var arg1"
+    },
+    "Hud_SetNavLeft": {
+      "return": "void",
+      "params": "var arg0, var arg1"
+    },
+    "Hud_SetNavRight": {
+      "return": "void",
+      "params": "var arg0, var arg1"
+    },
+    "Hud_SetNavUp": {
+      "return": "void",
+      "params": "var arg0, var arg1"
+    },
+    "Hud_SetNew": {
+      "return": "void",
+      "params": "var arg0, bool arg1"
+    },
+    "Hud_SetOffscreenArrow": {
+      "return": "void",
+      "params": "var arg0, bool arg1"
+    },
+    "Hud_SetOrigin": {
+      "return": "void",
+      "params": "var arg0, vector arg1"
+    },
+    "Hud_SetPanelAlpha": {
+      "return": "void",
+      "params": "var arg0, int arg1"
+    },
+    "Hud_SetPinSibling": {
+      "return": "void",
+      "params": "var arg0, string arg1"
+    },
+    "Hud_SetPlaylistVarName": {
+      "return": "void",
+      "params": "var arg0, string arg1"
+    },
+    "Hud_SetPos": {
+      "return": "void",
+      "params": "var arg0, int arg1, int arg2"
+    },
+    "Hud_SetPulsate": {
+      "return": "void",
+      "params": "var arg0, float arg1, float arg2, float arg3"
+    },
+    "Hud_SetRotation": {
+      "return": "void",
+      "params": "var arg0, float arg1"
+    },
+    "Hud_SetScale": {
+      "return": "void",
+      "params": "var arg0, float arg1, float arg2"
+    },
+    "Hud_SetScaleX": {
+      "return": "void",
+      "params": "var arg0, float arg1"
+    },
+    "Hud_SetScaleY": {
+      "return": "void",
+      "params": "var arg0, float arg1"
+    },
+    "Hud_SetSelected": {
+      "return": "void",
+      "params": "var arg0, bool arg1"
+    },
+    "Hud_SetSize": {
+      "return": "void",
+      "params": "var arg0, int arg1, int arg2"
+    },
+    "Hud_SetText": {
+      "return": "void",
+      "params": "index, string, [param1, param2, param3...]",
+      "variadic": true
+    },
+    "Hud_SetTextTypeWriter": {
+      "return": "void",
+      "params": "var arg0, string arg1, float arg2"
+    },
+    "Hud_SetUTF8Text": {
+      "return": "void",
+      "params": "var arg0, string arg1"
+    },
+    "Hud_SetVisGroupID": {
+      "return": "void",
+      "params": "var arg0, int arg1"
+    },
+    "Hud_SetVisible": {
+      "return": "void",
+      "params": "var arg0, bool arg1"
+    },
+    "Hud_SetWidth": {
+      "return": "void",
+      "params": "var arg0, int arg1"
+    },
+    "Hud_SetWorldSpaceScale": {
+      "return": "void",
+      "params": "var arg0, float arg1, float arg2, float arg3, float arg4"
+    },
+    "Hud_SetX": {
+      "return": "void",
+      "params": "var arg0, int arg1"
+    },
+    "Hud_SetXOverTime": {
+      "return": "void",
+      "params": "x, duration, [interpolator]"
+    },
+    "Hud_SetY": {
+      "return": "void",
+      "params": "var arg0, int arg1"
+    },
+    "Hud_SetYOverTime": {
+      "return": "void",
+      "params": "y, duration, [interpolator]"
+    },
+    "Hud_SetZ": {
+      "return": "void",
+      "params": "var arg0, int arg1"
+    },
+    "Hud_Show": {
+      "return": "void",
+      "params": "var arg0"
+    },
+    "Hud_SliderControl_GetCurrentValue": {
+      "return": "float",
+      "params": "var arg0"
+    },
+    "Hud_SliderControl_SetMax": {
+      "return": "void",
+      "params": "var arg0, float arg1"
+    },
+    "Hud_SliderControl_SetMin": {
+      "return": "void",
+      "params": "var arg0, float arg1"
+    },
+    "Hud_SliderControl_SetStepSize": {
+      "return": "void",
+      "params": "var arg0, float arg1"
+    },
+    "Hud_StartMessageMode": {
+      "return": "void",
+      "params": "var arg0"
+    },
+    "Hud_StopMessageMode": {
+      "return": "void",
+      "params": "var arg0"
+    },
+    "Hud_UpdateVisibility": {
+      "return": "void",
+      "params": "var arg0"
+    },
+    "Hud_WarpDisable": {
+      "return": "void",
+      "params": "var arg0"
+    },
+    "Hud_WarpEnable": {
+      "return": "void",
+      "params": "var arg0"
+    },
+    "Inbox_DeleteMessage": {
+      "return": "void",
+      "params": "int arg0"
+    },
+    "Inbox_ExecuteMessageAction": {
+      "return": "void",
+      "params": "int arg0"
+    },
+    "Inbox_GetEvent": {
+      "return": "InboxMessage",
+      "params": "int"
+    },
+    "Inbox_GetEventIdByIndex": {
+      "return": "int",
+      "params": "int arg0"
+    },
+    "Inbox_GetMessage": {
+      "return": "InboxMessage",
+      "params": "int"
+    },
+    "Inbox_GetMessageIdByIndex": {
+      "return": "int",
+      "params": "int arg0"
+    },
+    "Inbox_GetNextEventId": {
+      "return": "int",
+      "params": "int arg0"
+    },
+    "Inbox_GetNextMessageId": {
+      "return": "int",
+      "params": "int arg0"
+    },
+    "Inbox_GetNextNoteId": {
+      "return": "int",
+      "params": "int arg0"
+    },
+    "Inbox_GetNote": {
+      "return": "InboxMessage",
+      "params": "int"
+    },
+    "Inbox_GetNoteIdByIndex": {
+      "return": "int",
+      "params": "int arg0"
+    },
+    "Inbox_GetPrevEventId": {
+      "return": "int",
+      "params": "int arg0"
+    },
+    "Inbox_GetPrevMessageId": {
+      "return": "int",
+      "params": "int arg0"
+    },
+    "Inbox_GetPrevNoteId": {
+      "return": "int",
+      "params": "int arg0"
+    },
+    "Inbox_GetTotalEventCount": {
+      "return": "int",
+      "params": ""
+    },
+    "Inbox_GetTotalMessageCount": {
+      "return": "int",
+      "params": ""
+    },
+    "Inbox_GetTotalNoteCount": {
+      "return": "int",
+      "params": ""
+    },
+    "Inbox_HasNewEvents": {
+      "return": "bool",
+      "params": ""
+    },
+    "Inbox_HasNewMessages": {
+      "return": "bool",
+      "params": ""
+    },
+    "Inbox_HasNewNotes": {
+      "return": "bool",
+      "params": ""
+    },
+    "Inbox_HasUnreadEvents": {
+      "return": "bool",
+      "params": ""
+    },
+    "Inbox_HasUnreadMessages": {
+      "return": "bool",
+      "params": ""
+    },
+    "Inbox_HasUnreadNotes": {
+      "return": "bool",
+      "params": ""
+    },
+    "Inbox_MarkEventRead": {
+      "return": "void",
+      "params": "int arg0"
+    },
+    "Inbox_MarkMessageRead": {
+      "return": "void",
+      "params": "int arg0"
+    },
+    "Inbox_MarkNoteRead": {
+      "return": "void",
+      "params": "int arg0"
+    },
+    "InitDLCStore": {
+      "return": "void",
+      "params": ""
+    },
+    "InputGetAxis": {
+      "return": "float",
+      "params": "int arg0"
+    },
+    "InputIsButtonDown": {
+      "return": "bool",
+      "params": "int arg0"
+    },
+    "Interpolate": {
+      "return": "float",
+      "params": "startTime, moveTime, easeIn, easeOut"
+    },
+    "IsAnyVideoVisible": {
+      "return": "bool",
+      "params": ""
+    },
+    "IsAutoSprintForced": {
+      "return": "bool",
+      "params": ""
+    },
+    "IsBTLoadoutUnlocked": {
+      "return": "bool",
+      "params": "int loadoutIndex"
+    },
+    "IsBlurEnabled": {
+      "return": "bool",
+      "params": ""
+    },
+    "IsBrowserFetchingMoreData": {
+      "return": "bool",
+      "params": ""
+    },
+    "IsChatroomMuted": {
+      "return": "bool",
+      "params": ""
+    },
+    "IsClient": {
+      "return": "bool",
+      "params": ""
+    },
+    "IsConnected": {
+      "return": "bool",
+      "params": ""
+    },
+    "IsControllerModeActive": {
+      "return": "bool",
+      "params": ""
+    },
+    "IsCoopMatch": {
+      "return": "bool",
+      "params": ""
+    },
+    "IsCurrentCommunityInHappyHour": {
+      "return": "bool",
+      "params": ""
+    },
+    "IsCurrentCommunityInviteOnly": {
+      "return": "bool",
+      "params": ""
+    },
+    "IsDLCStoreInitialized": {
+      "return": "bool",
+      "params": ""
+    },
+    "IsDatacenterMatchmakingOk": {
+      "return": "int",
+      "params": ""
+    },
+    "IsFNF": {
+      "return": "bool",
+      "params": ""
+    },
+    "IsFullyConnected": {
+      "return": "bool",
+      "params": ""
+    },
+    "IsGameFullyInstalled": {
+      "return": "bool",
+      "params": ""
+    },
+    "IsGamePartiallyInstalled": {
+      "return": "bool",
+      "params": ""
+    },
+    "IsGamepadEnabled": {
+      "return": "bool",
+      "params": ""
+    },
+    "IsGamepadPS4": {
+      "return": "bool",
+      "params": ""
+    },
+    "IsMagneticTarget": {
+      "return": "bool",
+      "params": "entity arg0"
+    },
+    "IsPartyLeader": {
+      "return": "bool",
+      "params": ""
+    },
+    "IsPartyMember": {
+      "return": "bool",
+      "params": "entity arg0"
+    },
+    "IsPersistenceAvailable": {
+      "return": "bool",
+      "params": ""
+    },
+    "IsPlayerTextMutedForUID": {
+      "return": "bool",
+      "params": "string arg0"
+    },
+    "IsPlayerVoiceMutedForUID": {
+      "return": "bool",
+      "params": "string arg0"
+    },
+    "IsPlayingDemo": {
+      "return": "bool",
+      "params": ""
+    },
+    "IsPlayingVideo": {
+      "return": "bool",
+      "params": "string arg0"
+    },
+    "IsPrivateMatch": {
+      "return": "bool",
+      "params": ""
+    },
+    "IsPvELoadingForcedOn": {
+      "return": "bool",
+      "params": ""
+    },
+    "IsQA": {
+      "return": "bool",
+      "params": ""
+    },
+    "IsSendingDatacenterPings": {
+      "return": "bool",
+      "params": ""
+    },
+    "IsServer": {
+      "return": "bool",
+      "params": ""
+    },
+    "IsTestMap": {
+      "return": "bool",
+      "params": ""
+    },
+    "IsToolsMode": {
+      "return": "bool",
+      "params": ""
+    },
+    "IsTurret": {
+      "return": "bool",
+      "params": "entity arg0"
+    },
+    "IsUI": {
+      "return": "bool",
+      "params": ""
+    },
+    "IsUISoundStillPlaying": {
+      "return": "bool",
+      "params": "var soundSignalingHandle"
+    },
+    "IsVisGroupVisible": {
+      "return": "bool",
+      "params": "int arg0"
+    },
+    "JoinCommunity": {
+      "return": "void",
+      "params": "int arg0"
+    },
+    "JoinUserParty": {
+      "return": "bool",
+      "params": "string arg0, string arg1, bool arg2"
+    },
+    "KeyBindings_AddTappedHeldPair": {
+      "return": "void",
+      "params": "var arg0, string arg1, string arg2"
+    },
+    "KeyBindings_ClearTappedHeldPairs": {
+      "return": "void",
+      "params": "var arg0"
+    },
+    "KeyBindings_FillInCurrent": {
+      "return": "void",
+      "params": "var arg0"
+    },
+    "KeyBindings_IsBindingOverlayPanelVisible": {
+      "return": "bool",
+      "params": "var arg0"
+    },
+    "KeyBindings_ResetToDefault": {
+      "return": "void",
+      "params": "var arg0"
+    },
+    "KickPlayerById": {
+      "return": "void",
+      "params": "string id, string reason"
+    },
+    "KickPlayerByName": {
+      "return": "void",
+      "params": "string name, string reason"
+    },
+    "LaunchExternalWebBrowser": {
+      "return": "void",
+      "params": "string urlText, int flags"
+    },
+    "LeaveCommunity": {
+      "return": "void",
+      "params": "int arg0"
+    },
+    "LerpVector": {
+      "return": "vector",
+      "params": "vecFrom, vecTo, percent"
+    },
+    "LinkSteamAccount": {
+      "return": "void",
+      "params": ""
+    },
+    "LinkVideoChannelToMaterial": {
+      "return": "void",
+      "params": "int channelId, asset materialName"
+    },
+    "LiveStream_Resume": {
+      "return": "void",
+      "params": ""
+    },
+    "LiveStream_Suspend": {
+      "return": "void",
+      "params": ""
+    },
+    "LocalPlayerHasEntitlement": {
+      "return": "bool",
+      "params": "int arg0"
+    },
+    "Localize": {
+      "return": "string",
+      "params": "string format, ..."
+    },
+    "MatchmakingCancel": {
+      "return": "void",
+      "params": ""
+    },
+    "ModSystem_RunCallbacks": {
+      "return": "void",
+      "params": ""
+    },
+    "MyPing": {
+      "return": "int",
+      "params": ""
+    },
+    "MyRegion": {
+      "return": "string",
+      "params": ""
+    },
+    "NativeFuncTest": {
+      "return": "int",
+      "params": "int arg0, bool arg1, float arg2"
+    },
+    "OnCloseDLCStore": {
+      "return": "void",
+      "params": ""
+    },
+    "OnOpenDLCStore": {
+      "return": "void",
+      "params": ""
+    },
+    "OpenMenu": {
+      "return": "void",
+      "params": "var arg0"
+    },
+    "Origin_IsEnabled": {
+      "return": "bool",
+      "params": ""
+    },
+    "Origin_IsJoinable": {
+      "return": "bool",
+      "params": ""
+    },
+    "Origin_IsOnline": {
+      "return": "bool",
+      "params": ""
+    },
+    "Origin_IsOverlayAvailable": {
+      "return": "bool",
+      "params": ""
+    },
+    "Origin_IsReady": {
+      "return": "bool",
+      "params": ""
+    },
+    "Origin_IsUpToDate": {
+      "return": "bool",
+      "params": ""
+    },
+    "Origin_ShowInviteFriendsDialog": {
+      "return": "bool",
+      "params": ""
+    },
+    "PIN_GetSessionDuration": {
+      "return": "int",
+      "params": ""
+    },
+    "PIN_GetSessionId": {
+      "return": "string",
+      "params": ""
+    },
+    "PS4_ScheduleUserNetworkingEnabledTest": {
+      "return": "void",
+      "params": ""
+    },
+    "PS4_canInviteFriends": {
+      "return": "bool",
+      "params": ""
+    },
+    "PS4_getUserNetworkingErrorStatus": {
+      "return": "int",
+      "params": ""
+    },
+    "PS4_getUserNetworkingResolution": {
+      "return": "int",
+      "params": ""
+    },
+    "PS4_isNetworkingDown": {
+      "return": "bool",
+      "params": ""
+    },
+    "PS4_isUserNetworkingEnabled": {
+      "return": "bool",
+      "params": ""
+    },
+    "PS4_isUserNetworkingResolved": {
+      "return": "bool",
+      "params": ""
+    },
+    "PS4_is_NetworkStatusAgeRestriction": {
+      "return": "bool",
+      "params": ""
+    },
+    "PS4_is_NetworkStatusAgeRestrictionOther": {
+      "return": "bool",
+      "params": ""
+    },
+    "PauseUISoundByName": {
+      "return": "void",
+      "params": "string soundName"
+    },
+    "PauseVideoOnChannel": {
+      "return": "void",
+      "params": "int arg0"
+    },
+    "PauseVideos": {
+      "return": "void",
+      "params": "int arg0"
+    },
+    "PerfClearAll": {
+      "return": "void",
+      "params": ""
+    },
+    "PerfDump": {
+      "return": "void",
+      "params": ""
+    },
+    "PerfEnd": {
+      "return": "void",
+      "params": "int arg0"
+    },
+    "PerfInitLabel": {
+      "return": "void",
+      "params": "int arg0, string arg1"
+    },
+    "PerfReset": {
+      "return": "void",
+      "params": ""
+    },
+    "PerfStart": {
+      "return": "void",
+      "params": "int arg0"
+    },
+    "PersistenceEnumValueIsValid": {
+      "return": "bool",
+      "params": "string arg0, string arg1"
+    },
+    "PersistenceGetArrayCount": {
+      "return": "int",
+      "params": "string arg0"
+    },
+    "PersistenceGetEnumCount": {
+      "return": "int",
+      "params": "string arg0"
+    },
+    "PersistenceGetEnumIndexForItemName": {
+      "return": "int",
+      "params": "string arg0, string arg1"
+    },
+    "PersistenceGetEnumItemNameForIndex": {
+      "return": "string",
+      "params": "string arg0, int arg1"
+    },
+    "Plat_IsSystemMessageDialogOpen": {
+      "return": "bool",
+      "params": ""
+    },
+    "Plat_ShowChatRestrictionNotice": {
+      "return": "void",
+      "params": ""
+    },
+    "Plat_ShowUGCRestrictionNotice": {
+      "return": "void",
+      "params": ""
+    },
+    "Plat_UnlockAchievementByID": {
+      "return": "void",
+      "params": "int arg0"
+    },
+    "PlayTextToSpeech": {
+      "return": "void",
+      "params": "string arg0"
+    },
+    "PlayUIMusic": {
+      "return": "var",
+      "params": "string soundName"
+    },
+    "PlayVideo": {
+      "return": "void",
+      "params": "string arg0, int arg1, int arg2, int arg3, int arg4, string arg5, int arg6, bool arg7, bool arg8, bool arg9"
+    },
+    "PlayVideoScaled": {
+      "return": "void",
+      "params": "string arg0, int arg1, int arg2, int arg3, int arg4, int arg5, string arg6, int arg7, bool arg8, bool arg9, bool arg10"
+    },
+    "PluginSDK_Example": {
+      "return": "int",
+      "params": "string exampleArgument"
+    },
+    "PluginSDK_UIExample": {
+      "return": "string",
+      "params": ""
+    },
+    "PreCacheLevelDuringVideo": {
+      "return": "void",
+      "params": "string arg0"
+    },
+    "PrecacheHUDMaterial": {
+      "return": "void",
+      "params": "asset"
+    },
+    "Ps4_CheckPlus_Allowed": {
+      "return": "bool",
+      "params": ""
+    },
+    "Ps4_CheckPlus_GetLastRequestResults": {
+      "return": "int",
+      "params": ""
+    },
+    "Ps4_CheckPlus_Running": {
+      "return": "bool",
+      "params": ""
+    },
+    "Ps4_CheckPlus_Schedule": {
+      "return": "bool",
+      "params": ""
+    },
+    "Ps4_IsPs4": {
+      "return": "bool",
+      "params": ""
+    },
+    "Ps4_LoginDialog_Running": {
+      "return": "bool",
+      "params": ""
+    },
+    "Ps4_LoginDialog_Schedule": {
+      "return": "bool",
+      "params": ""
+    },
+    "Ps4_PSN_Is_Loggedin": {
+      "return": "bool",
+      "params": ""
+    },
+    "Ps4_ScreenPlusDialog_Allowed": {
+      "return": "bool",
+      "params": ""
+    },
+    "Ps4_ScreenPlusDialog_Running": {
+      "return": "bool",
+      "params": ""
+    },
+    "Ps4_ScreenPlusDialog_Schedule": {
+      "return": "bool",
+      "params": ""
+    },
+    "PurchaseEntitlement": {
+      "return": "void",
+      "params": "int arg0"
+    },
+    "RProfEnd": {
+      "return": "void",
+      "params": "int arg0"
+    },
+    "RProfStart": {
+      "return": "void",
+      "params": "int arg0, string arg1"
+    },
+    "RandomFloat": {
+      "return": "float",
+      "params": "float"
+    },
+    "RandomFloatRange": {
+      "return": "float",
+      "params": "float, float"
+    },
+    "RandomInt": {
+      "return": "int",
+      "params": "int"
+    },
+    "RandomIntRange": {
+      "return": "int",
+      "params": "int, int"
+    },
+    "RandomIntRangeInclusive": {
+      "return": "int",
+      "params": "int, int"
+    },
+    "ReactivateUIAfterError": {
+      "return": "void",
+      "params": ""
+    },
+    "RegisterButtonPressedCallback": {
+      "return": "void",
+      "params": "buttonID, callback"
+    },
+    "RegisterButtonReleasedCallback": {
+      "return": "void",
+      "params": "buttonID, callback"
+    },
+    "RegisterMenuButtonPressedCallback": {
+      "return": "void",
+      "params": "buttonID, callback"
+    },
+    "RegisterMenuButtonReleasedCallback": {
+      "return": "void",
+      "params": "buttonID, callback"
+    },
+    "RegisterNetworkedVariable": {
+      "return": "void",
+      "params": "string name, int SNDC_category, int SNVT_type, var defaultValue = 0, float rangemin = 0, float rangemax = 0"
+    },
+    "RegisterStickMovedCallback": {
+      "return": "void",
+      "params": "axisID, callback"
+    },
+    "ReloadingScriptsBegin": {
+      "return": "void",
+      "params": ""
+    },
+    "ReloadingScriptsEnd": {
+      "return": "void",
+      "params": ""
+    },
+    "Remote_BeginRegisteringFunctions": {
+      "return": "void",
+      "params": ""
+    },
+    "Remote_BeginRegisteringLevelFunctions": {
+      "return": "void",
+      "params": ""
+    },
+    "Remote_EndRegisteringFunctions": {
+      "return": "void",
+      "params": ""
+    },
+    "Remote_EndRegisteringLevelFunctions": {
+      "return": "void",
+      "params": ""
+    },
+    "Remote_RegisterClientFunction": {
+      "return": "void",
+      "params": "string functionName, ..."
+    },
+    "Remote_RegisterClientFunction_Optional": {
+      "return": "void",
+      "params": "string functionName, ..."
+    },
+    "Remote_RegisterUIFunction": {
+      "return": "void",
+      "params": "string functionName, ..."
+    },
+    "Remote_RegisterUIFunction_Optional": {
+      "return": "void",
+      "params": "string functionName, ..."
+    },
+    "Remote_RegisterUntypedFunction_deprecated": {
+      "return": "void",
+      "params": "string arg0"
+    },
+    "RemoveAllRagdolls": {
+      "return": "void",
+      "params": ""
+    },
+    "ReportCommunity": {
+      "return": "void",
+      "params": "int arg0, int arg1"
+    },
+    "ReportInboxMessage": {
+      "return": "void",
+      "params": "int arg0, int arg1"
+    },
+    "RequestEULAContents": {
+      "return": "void",
+      "params": ""
+    },
+    "RequestFaction": {
+      "return": "void",
+      "params": "string arg0"
+    },
+    "RequestMainMenuPromos": {
+      "return": "void",
+      "params": ""
+    },
+    "RequestServerList": {
+      "return": "void",
+      "params": ""
+    },
+    "ResetActiveChatroomLastModified": {
+      "return": "void",
+      "params": ""
+    },
+    "ResetCommunityUserInfoCacheState": {
+      "return": "void",
+      "params": "string arg0, string arg1"
+    },
+    "ResetKeyRepeater": {
+      "return": "void",
+      "params": ""
+    },
+    "ResumeUISoundByName": {
+      "return": "void",
+      "params": "string soundName"
+    },
+    "ResumeVideoOnChannel": {
+      "return": "void",
+      "params": "int arg0"
+    },
+    "RotateAnglesAboutAxis": {
+      "return": "vector",
+      "params": "vector arg0, vector arg1, float arg2"
+    },
+    "RuiCreateEmbedded": {
+      "return": "var",
+      "params": "asset uiName, string macroName"
+    },
+    "RuiCreateNested": {
+      "return": "var",
+      "params": "var ruiHandle, string argName, asset uiName"
+    },
+    "RuiDestroyNested": {
+      "return": "void",
+      "params": "var uiInstParent, string argName"
+    },
+    "RuiDestroyNestedIfAlive": {
+      "return": "void",
+      "params": "var uiInstParent, string argName"
+    },
+    "RuiGetEmbeddedHandle": {
+      "return": "var",
+      "params": "string substitutionName"
+    },
+    "RuiImageExists": {
+      "return": "bool",
+      "params": "string arg0"
+    },
+    "RuiSetAsset": {
+      "return": "void",
+      "params": "var uiInst, string argName, asset value"
+    },
+    "RuiSetBool": {
+      "return": "void",
+      "params": "var uiInst, string argName, bool value"
+    },
+    "RuiSetColorAlpha": {
+      "return": "void",
+      "params": "var uiInst, string argName, vector color, float alpha"
+    },
+    "RuiSetEmbeddedRuiBool": {
+      "return": "void",
+      "params": "var embeddedHandle, string argName, bool value"
+    },
+    "RuiSetEmbeddedRuiColorAlpha": {
+      "return": "void",
+      "params": "var embeddedHandle, string argName, vector color, float alpha"
+    },
+    "RuiSetEmbeddedRuiFloat": {
+      "return": "void",
+      "params": "var embeddedHandle, string argName, float value"
+    },
+    "RuiSetEmbeddedRuiFloat2": {
+      "return": "void",
+      "params": "var embeddedHandle, string argName, vector value"
+    },
+    "RuiSetEmbeddedRuiFloat3": {
+      "return": "void",
+      "params": "var embeddedHandle, string argName, vector value"
+    },
+    "RuiSetEmbeddedRuiInt": {
+      "return": "void",
+      "params": "var embeddedHandle, string argName, int value"
+    },
+    "RuiSetEmbeddedRuiSize": {
+      "return": "void",
+      "params": "var embeddedHandle, vector value"
+    },
+    "RuiSetEmbeddedRuiString": {
+      "return": "void",
+      "params": "var embeddedHandle, string argName, string value"
+    },
+    "RuiSetFloat": {
+      "return": "void",
+      "params": "var uiInst, string argName, float value"
+    },
+    "RuiSetFloat2": {
+      "return": "void",
+      "params": "var uiInst, string argName, vector value"
+    },
+    "RuiSetFloat3": {
+      "return": "void",
+      "params": "var uiInst, string argName, vector value"
+    },
+    "RuiSetGameTime": {
+      "return": "void",
+      "params": "var uiInst, string argName, float value"
+    },
+    "RuiSetImage": {
+      "return": "void",
+      "params": "var uiInst, string argName, asset value"
+    },
+    "RuiSetInt": {
+      "return": "void",
+      "params": "var uiInst, string argName, int value"
+    },
+    "RuiSetString": {
+      "return": "void",
+      "params": "var uiInst, string argName, string value"
+    },
+    "RunAnimationScript": {
+      "return": "void",
+      "params": "string arg0"
+    },
+    "RunClientScript": {
+      "return": "void",
+      "params": "string funcName, ..."
+    },
+    "SaveCommunitySettings": {
+      "return": "void",
+      "params": "CommunitySettings"
+    },
+    "SaveFocusedItemForReopen": {
+      "return": "void",
+      "params": "var arg0"
+    },
+    "SaveGame_GetMapName": {
+      "return": "string",
+      "params": "string arg0"
+    },
+    "SaveGame_GetStartPoint": {
+      "return": "int",
+      "params": "string arg0"
+    },
+    "SaveGame_GetVersion": {
+      "return": "int",
+      "params": "string arg0"
+    },
+    "SaveGame_IsLoadable": {
+      "return": "bool",
+      "params": "string arg0"
+    },
+    "SaveGame_IsReadable": {
+      "return": "bool",
+      "params": "string arg0"
+    },
+    "SaveGame_Load": {
+      "return": "void",
+      "params": "string arg0"
+    },
+    "SavePlayerSettings": {
+      "return": "void",
+      "params": ""
+    },
+    "ScriptError": {
+      "return": "void",
+      "params": "string format, ...",
+      "variadic": true
+    },
+    "Script_UserHasEAAccess": {
+      "return": "bool",
+      "params": ""
+    },
+    "SearchForPartyServer": {
+      "return": "void",
+      "params": ""
+    },
+    "SetAbilityBinding": {
+      "return": "void",
+      "params": "var arg0, int arg1, string arg2, string arg3, int arg4"
+    },
+    "SetActiveCommunity": {
+      "return": "bool",
+      "params": "int arg0"
+    },
+    "SetBlurEnabled": {
+      "return": "void",
+      "params": "bool arg0"
+    },
+    "SetBodyGroupsForWeaponConfig": {
+      "return": "void",
+      "params": "entity ent, string weaponName, array< string > modArray"
+    },
+    "SetConVarBool": {
+      "return": "void",
+      "params": "string arg0, bool arg1"
+    },
+    "SetConVarFloat": {
+      "return": "void",
+      "params": "string arg0, float arg1"
+    },
+    "SetConVarInt": {
+      "return": "void",
+      "params": "string arg0, int arg1"
+    },
+    "SetConVarString": {
+      "return": "void",
+      "params": "string arg0, string arg1"
+    },
+    "SetConVarToDefault": {
+      "return": "void",
+      "params": "string arg0"
+    },
+    "SetCursorPosition": {
+      "return": "void",
+      "params": "vector"
+    },
+    "SetCustomLoadScreen": {
+      "return": "void",
+      "params": "asset arg0"
+    },
+    "SetDatacenter": {
+      "return": "void",
+      "params": "int datacenterIndex"
+    },
+    "SetEULAVersionAccepted": {
+      "return": "void",
+      "params": "int arg0"
+    },
+    "SetInMenuForButtonCallbacks": {
+      "return": "void",
+      "params": "inMenu"
+    },
+    "SetIntroViewedVersion": {
+      "return": "void",
+      "params": "int version"
+    },
+    "SetJoyInvert": {
+      "return": "void",
+      "params": "bool arg0"
+    },
+    "SetLevelNameForLoading": {
+      "return": "void",
+      "params": "string arg0"
+    },
+    "SetMatchmakingPlaylist": {
+      "return": "void",
+      "params": "string arg0"
+    },
+    "SetMenuNavigationDisabled": {
+      "return": "void",
+      "params": "bool arg0"
+    },
+    "SetMenuReceivesCommands": {
+      "return": "void",
+      "params": "var arg0, bool arg1"
+    },
+    "SetMenuWasMultiplayerPlayedLast": {
+      "return": "void",
+      "params": "bool arg0"
+    },
+    "SetMouseCursorVisible": {
+      "return": "void",
+      "params": "bool arg0"
+    },
+    "SetRankedDatacenter": {
+      "return": "void",
+      "params": "int datacenterIndex"
+    },
+    "SetSoundVolume": {
+      "return": "void",
+      "params": "float arg0"
+    },
+    "SetTooltipRui": {
+      "return": "var",
+      "params": "string ruiPath"
+    },
+    "SetVisGroupVisible": {
+      "return": "void",
+      "params": "int arg0, bool arg1"
+    },
+    "SetWeaponLegendaryModel": {
+      "return": "void",
+      "params": "string weaponName, int legendaryIndex, asset viewModelName, asset worldModelName"
+    },
+    "SetXPForLevel": {
+      "return": "void",
+      "params": "int arg0, int arg1"
+    },
+    "SetupOpticAppearanceOverride": {
+      "return": "void",
+      "params": "string weaponName, string oaName, int overrideIndex, OpticAppearanceOverride oao"
+    },
+    "ShortenNumber": {
+      "return": "string",
+      "params": "string arg0"
+    },
+    "ShouldUserSeeEULAForEU": {
+      "return": "bool",
+      "params": ""
+    },
+    "ShowDLCStoreUnavailableNotice": {
+      "return": "void",
+      "params": ""
+    },
+    "ShowGameCursor": {
+      "return": "void",
+      "params": ""
+    },
+    "ShowGamePurchaseStore": {
+      "return": "void",
+      "params": ""
+    },
+    "ShowPlayerProfileCardForUID": {
+      "return": "void",
+      "params": "string arg0"
+    },
+    "ShowTooltipRui": {
+      "return": "void",
+      "params": ""
+    },
+    "ShowVideos": {
+      "return": "void",
+      "params": "int arg0"
+    },
+    "SlerpVector": {
+      "return": "vector",
+      "params": "vecFrom, vecTo, percent"
+    },
+    "Smooth01": {
+      "return": "float",
+      "params": "float arg0"
+    },
+    "SmoothCD": {
+      "return": "var",
+      "params": "float arg0, float arg1, float arg2, float arg3, float arg4"
+    },
+    "SmoothCDVector": {
+      "return": "var",
+      "params": "vector arg0, vector arg1, vector arg2, float arg3, float arg4"
+    },
+    "SpamLog": {
+      "return": "void",
+      "params": "( string )"
+    },
+    "SrgbToLinear": {
+      "return": "vector",
+      "params": "vector"
+    },
+    "StartMatchmaking": {
+      "return": "void",
+      "params": "string arg0"
+    },
+    "StartVideoOnChannel": {
+      "return": "void",
+      "params": "int channelId, asset videoFile, bool isLooping, float startTimeDelay"
+    },
+    "StopMatchmaking": {
+      "return": "void",
+      "params": ""
+    },
+    "StopUIMusic": {
+      "return": "var",
+      "params": ""
+    },
+    "StopUISound": {
+      "return": "void",
+      "params": "string soundName"
+    },
+    "StopUISoundByName": {
+      "return": "void",
+      "params": "string soundName"
+    },
+    "StopVideoOnAllChannels": {
+      "return": "void",
+      "params": ""
+    },
+    "StopVideoOnChannel": {
+      "return": "void",
+      "params": "int arg0"
+    },
+    "StopVideos": {
+      "return": "void",
+      "params": "int arg0"
+    },
+    "SubscribeToChatroomPartyChannel": {
+      "return": "void",
+      "params": "string arg0, string arg1"
+    },
+    "Time": {
+      "return": "float",
+      "params": ""
+    },
+    "TimerEnd": {
+      "return": "float",
+      "params": ""
+    },
+    "TimerStart": {
+      "return": "void",
+      "params": ""
+    },
+    "ToggleLookInvert": {
+      "return": "void",
+      "params": ""
+    },
+    "TogglePlayerTextMutedForUID": {
+      "return": "void",
+      "params": "string arg0"
+    },
+    "TogglePlayerVoiceMutedForUID": {
+      "return": "void",
+      "params": "string arg0"
+    },
+    "TriggerBreakpoint": {
+      "return": "void",
+      "params": ""
+    },
+    "UnbanPlayer": {
+      "return": "void",
+      "params": "string handle"
+    },
+    "UnbindAllGamepad": {
+      "return": "void",
+      "params": ""
+    },
+    "UnlinkSteamAccount": {
+      "return": "void",
+      "params": ""
+    },
+    "UnpauseVideos": {
+      "return": "void",
+      "params": "int arg0"
+    },
+    "UpdateBrowseFilters": {
+      "return": "void",
+      "params": "BrowseFilters"
+    },
+    "UpdateFriendsList": {
+      "return": "void",
+      "params": ""
+    },
+    "UpdateLoadingProgress": {
+      "return": "void",
+      "params": ""
+    },
+    "VPKNotifyFile": {
+      "return": "void",
+      "params": "string arg0"
+    },
+    "VectorRotateAxis": {
+      "return": "vector",
+      "params": "vector arg0, vector arg1, float arg2"
+    },
+    "VideoChannelHasVideoAssigned": {
+      "return": "bool",
+      "params": "int arg0"
+    },
+    "VideoChannelIsFinished": {
+      "return": "bool",
+      "params": "int arg0"
+    },
+    "VideoChannelIsLooping": {
+      "return": "bool",
+      "params": "int arg0"
+    },
+    "VideoChannelIsPaused": {
+      "return": "bool",
+      "params": "int arg0"
+    },
+    "VideoChannelIsPlaying": {
+      "return": "bool",
+      "params": "int arg0"
+    },
+    "VideoOptions_AdaptiveResChanged": {
+      "return": "void",
+      "params": "var arg0"
+    },
+    "VideoOptions_AdaptiveResTextChanged": {
+      "return": "void",
+      "params": "var arg0"
+    },
+    "VideoOptions_Apply": {
+      "return": "void",
+      "params": "var arg0"
+    },
+    "VideoOptions_FOVChanged": {
+      "return": "void",
+      "params": "var arg0"
+    },
+    "VideoOptions_FOVTextChanged": {
+      "return": "void",
+      "params": "var arg0"
+    },
+    "VideoOptions_FillInCurrent": {
+      "return": "void",
+      "params": "var arg0"
+    },
+    "VideoOptions_GetGammaAdjustment": {
+      "return": "float",
+      "params": ""
+    },
+    "VideoOptions_OnWindowedChanged": {
+      "return": "void",
+      "params": "var arg0"
+    },
+    "VideoOptions_RejectNewSettings": {
+      "return": "void",
+      "params": "var arg0"
+    },
+    "VideoOptions_ResetResolutionList": {
+      "return": "void",
+      "params": "var arg0"
+    },
+    "VideoOptions_ResetToRecommended": {
+      "return": "void",
+      "params": "var arg0"
+    },
+    "VideoOptions_ResolutionSelectionChanged": {
+      "return": "void",
+      "params": "var arg0"
+    },
+    "VideoOptions_SetGammaAdjustment": {
+      "return": "void",
+      "params": "float arg0"
+    },
+    "VideoOptions_TextureStreamBudgetChanged": {
+      "return": "void",
+      "params": "var arg0"
+    },
+    "VoiceIsRestricted": {
+      "return": "bool",
+      "params": ""
+    },
+    "WhenBuildFlag": {
+      "return": "bool",
+      "params": "string flagName"
+    },
+    "clamp": {
+      "return": "float",
+      "params": "float arg0, float arg1, float arg2"
+    }
+  },
+  "classes": {},
+  "root_globals": {
+    "AnglesCompose": "nativeclosure",
+    "AnglesInverse": "nativeclosure",
+    "AnglesLerp": "nativeclosure",
+    "AnglesToForward": "nativeclosure",
+    "AnglesToRight": "nativeclosure",
+    "AnglesToUp": "nativeclosure",
+    "GetFunctionSignature": "nativeclosure",
+    "IsValid": "nativeclosure",
+    "VectorRotate": "nativeclosure",
+    "VectorToAngles": "nativeclosure",
+    "Warning": "nativeclosure",
+    "_charsize_": "int",
+    "_floatsize_": "int",
+    "_intsize_": "int",
+    "_version_": "string",
+    "arrayofsize": "nativeclosure",
+    "codeboundarysuspend": "nativeclosure",
+    "collectgarbage": "nativeclosure",
+    "compilestring": "nativeclosure",
+    "compilewatch": "nativeclosure",
+    "developer": "nativeclosure",
+    "disableoverwrite": "nativeclosure",
+    "dummy": "nativeclosure",
+    "enabledebuginfo": "nativeclosure",
+    "getconsttable": "nativeclosure",
+    "getroottable": "nativeclosure",
+    "getstackinfos": "nativeclosure",
+    "getthread": "nativeclosure",
+    "newthread": "nativeclosure",
+    "print": "nativeclosure",
+    "printf": "nativeclosure",
+    "printtodiag": "nativeclosure",
+    "setconsttable": "nativeclosure",
+    "seterrorhandler": "nativeclosure",
+    "setroottable": "nativeclosure",
+    "suspend": "nativeclosure",
+    "type": "nativeclosure"
+  },
+  "root_tables": {},
+  "constants": {
+    "ABSOLUTE_MAX_TEAMS": 128,
+    "ACT_180_LEFT": 196,
+    "ACT_180_LEFT_CROUCH": 202,
+    "ACT_180_LEFT_NONCOMBAT": 208,
+    "ACT_180_RIGHT": 197,
+    "ACT_180_RIGHT_CROUCH": 203,
+    "ACT_180_RIGHT_NONCOMBAT": 209,
+    "ACT_45_LEFT": 192,
+    "ACT_45_LEFT_CROUCH": 198,
+    "ACT_45_LEFT_NONCOMBAT": 204,
+    "ACT_45_RIGHT": 193,
+    "ACT_45_RIGHT_CROUCH": 199,
+    "ACT_45_RIGHT_NONCOMBAT": 205,
+    "ACT_90_LEFT": 194,
+    "ACT_90_LEFT_CROUCH": 200,
+    "ACT_90_LEFT_NONCOMBAT": 206,
+    "ACT_90_RIGHT": 195,
+    "ACT_90_RIGHT_CROUCH": 201,
+    "ACT_90_RIGHT_NONCOMBAT": 207,
+    "ACT_ARM": 144,
+    "ACT_BIG_FLINCH": 171,
+    "ACT_BRACE": 126,
+    "ACT_CLIMB_DISMOUNT": 68,
+    "ACT_CLIMB_DOWN": 67,
+    "ACT_CLIMB_UP": 66,
+    "ACT_COVER": 7,
+    "ACT_COVER_LOW": 9,
+    "ACT_COVER_MED": 8,
+    "ACT_COWER": 125,
+    "ACT_CROUCH": 73,
+    "ACT_CROUCHIDLE": 74,
+    "ACT_CROUCHIDLE_AIM": 76,
+    "ACT_CROUCHIDLE_SCAN": 75,
+    "ACT_CROUCH_TO_BACKPEDAL": 318,
+    "ACT_CROUCH_TO_RUN_135_LEFT": 326,
+    "ACT_CROUCH_TO_RUN_135_RIGHT": 320,
+    "ACT_CROUCH_TO_RUN_180_LEFT": 327,
+    "ACT_CROUCH_TO_RUN_180_RIGHT": 319,
+    "ACT_CROUCH_TO_RUN_45_LEFT": 324,
+    "ACT_CROUCH_TO_RUN_45_RIGHT": 322,
+    "ACT_CROUCH_TO_RUN_90_LEFT": 325,
+    "ACT_CROUCH_TO_RUN_90_RIGHT": 321,
+    "ACT_CROUCH_TO_RUN_FORWARD": 323,
+    "ACT_CROUCH_TO_STRAFE_LEFT": 317,
+    "ACT_CROUCH_TO_STRAFE_RIGHT": 316,
+    "ACT_DEPLOY": 255,
+    "ACT_DEPLOY_IDLE": 256,
+    "ACT_DIEBACKWARD": 148,
+    "ACT_DIEFORWARD": 149,
+    "ACT_DIERAGDOLL": 152,
+    "ACT_DIESIMPLE": 147,
+    "ACT_DIE_BACKSHOT": 156,
+    "ACT_DIE_BACK_CROUCH": 158,
+    "ACT_DIE_BLEEDOUT": 168,
+    "ACT_DIE_CHESTSHOT": 154,
+    "ACT_DIE_DOWNED_KILL": 169,
+    "ACT_DIE_FRONT_CROUCH": 157,
+    "ACT_DIE_GRAPPLE": 167,
+    "ACT_DIE_GUTSHOT": 155,
+    "ACT_DIE_HEADSHOT": 153,
+    "ACT_DIE_INSTANT_CROUCH": 162,
+    "ACT_DIE_INSTANT_RUNNING": 161,
+    "ACT_DIE_INSTANT_STANDING": 160,
+    "ACT_DIE_KNOCKBACK_BACK": 166,
+    "ACT_DIE_KNOCKBACK_FORWARD": 163,
+    "ACT_DIE_KNOCKBACK_LEFT": 164,
+    "ACT_DIE_KNOCKBACK_RIGHT": 165,
+    "ACT_DIE_LEFT": 150,
+    "ACT_DIE_RIGHT": 151,
+    "ACT_DIE_RUNNING": 159,
+    "ACT_DISARM": 145,
+    "ACT_DISENGAGE": 124,
+    "ACT_DODGE_BACKWARD": 243,
+    "ACT_DODGE_FORWARD": 242,
+    "ACT_DODGE_LEFT": 244,
+    "ACT_DODGE_LEFT_FAR": 246,
+    "ACT_DODGE_LEFT_RUN": 248,
+    "ACT_DODGE_LEFT_WALLHOP": 250,
+    "ACT_DODGE_RIGHT": 245,
+    "ACT_DODGE_RIGHT_FAR": 247,
+    "ACT_DODGE_RIGHT_RUN": 249,
+    "ACT_DODGE_RIGHT_WALLHOP": 251,
+    "ACT_DOUBLEJUMP": 64,
+    "ACT_DO_NOT_DISTURB": 441,
+    "ACT_EXIT_BACKPEDAL_TO_FORWARD_180": 362,
+    "ACT_FALL": 58,
+    "ACT_FALL_RECOVERY": 59,
+    "ACT_FLINCH_CHEST": 174,
+    "ACT_FLINCH_CROUCH_BACK": 181,
+    "ACT_FLINCH_CROUCH_FRONT": 180,
+    "ACT_FLINCH_CROUCH_LEFT": 182,
+    "ACT_FLINCH_CROUCH_RIGHT": 183,
+    "ACT_FLINCH_GRAPPLE": 187,
+    "ACT_FLINCH_HEAD": 173,
+    "ACT_FLINCH_KNOCKBACK_BACK": 191,
+    "ACT_FLINCH_KNOCKBACK_FORWARD": 188,
+    "ACT_FLINCH_KNOCKBACK_LEFT": 189,
+    "ACT_FLINCH_KNOCKBACK_RIGHT": 190,
+    "ACT_FLINCH_LEFTARM": 176,
+    "ACT_FLINCH_LEFTLEG": 178,
+    "ACT_FLINCH_RAM_CRASH": 186,
+    "ACT_FLINCH_RIGHTARM": 177,
+    "ACT_FLINCH_RIGHTLEG": 179,
+    "ACT_FLINCH_RUNNING": 184,
+    "ACT_FLINCH_RUNNING_BUMP": 185,
+    "ACT_FLINCH_STOMACH": 175,
+    "ACT_FLY": 57,
+    "ACT_GESTURE_BIG_FLINCH": 218,
+    "ACT_GESTURE_BLOCK": 213,
+    "ACT_GESTURE_FLINCH_BLAST": 219,
+    "ACT_GESTURE_FLINCH_BLAST_DAMAGED": 221,
+    "ACT_GESTURE_FLINCH_BLAST_DAMAGED_SHOTGUN": 222,
+    "ACT_GESTURE_FLINCH_BLAST_SHOTGUN": 220,
+    "ACT_GESTURE_FLINCH_CHEST": 224,
+    "ACT_GESTURE_FLINCH_HEAD": 223,
+    "ACT_GESTURE_FLINCH_LEFTARM": 226,
+    "ACT_GESTURE_FLINCH_LEFTLEG": 228,
+    "ACT_GESTURE_FLINCH_RIGHTARM": 227,
+    "ACT_GESTURE_FLINCH_RIGHTLEG": 229,
+    "ACT_GESTURE_FLINCH_STOMACH": 225,
+    "ACT_GESTURE_GUN_UP": 211,
+    "ACT_GESTURE_MELEE_ATTACK1": 214,
+    "ACT_GESTURE_MELEE_ATTACK2": 215,
+    "ACT_GESTURE_MELEE_ATTACK3": 216,
+    "ACT_GESTURE_RANGE_ATTACK1": 210,
+    "ACT_GESTURE_RELOAD": 241,
+    "ACT_GESTURE_SMALL_FLINCH": 217,
+    "ACT_GESTURE_THREAT_DISPLAY": 212,
+    "ACT_GESTURE_TURN_LEFT": 230,
+    "ACT_GESTURE_TURN_LEFT45": 232,
+    "ACT_GESTURE_TURN_LEFT45_FLAT": 236,
+    "ACT_GESTURE_TURN_LEFT90": 234,
+    "ACT_GESTURE_TURN_LEFT90_FLAT": 238,
+    "ACT_GESTURE_TURN_RIGHT": 231,
+    "ACT_GESTURE_TURN_RIGHT45": 233,
+    "ACT_GESTURE_TURN_RIGHT45_FLAT": 237,
+    "ACT_GESTURE_TURN_RIGHT90": 235,
+    "ACT_GESTURE_TURN_RIGHT90_FLAT": 239,
+    "ACT_IDLE": 2,
+    "ACT_IDLE_CARRY": 253,
+    "ACT_IDLE_CASUAL": 1,
+    "ACT_IDLE_COMBAT": 3,
+    "ACT_IDLE_COMBAT_AIM": 4,
+    "ACT_IDLE_SCAN": 5,
+    "ACT_JUMP": 60,
+    "ACT_JUMP_FLOAT": 62,
+    "ACT_JUMP_LAND": 63,
+    "ACT_JUMP_START": 61,
+    "ACT_KNOCK_AWAY_PHYS_ENTS": 408,
+    "ACT_LAND": 65,
+    "ACT_MELEE_ATTACK1": 127,
+    "ACT_MELEE_ATTACK_WAIT": 128,
+    "ACT_MELEE_BACK": 139,
+    "ACT_MELEE_CHARGE": 130,
+    "ACT_MELEE_CHARGE_HIGH": 133,
+    "ACT_MELEE_CHARGE_HIGH_HIT": 134,
+    "ACT_MELEE_CHARGE_HIGH_MISS": 135,
+    "ACT_MELEE_CHARGE_HIT": 131,
+    "ACT_MELEE_CHARGE_MISS": 132,
+    "ACT_MELEE_HIGH": 129,
+    "ACT_MELEE_JUMP_UP": 140,
+    "ACT_MELEE_LEFT": 137,
+    "ACT_MELEE_RAM": 136,
+    "ACT_MELEE_RIGHT": 138,
+    "ACT_MP_AIRWALK": 674,
+    "ACT_MP_AIRWALK_MELEE": 853,
+    "ACT_MP_AIRWALK_PRIMARY": 840,
+    "ACT_MP_ATTACK_AIRWALK_GRENADE": 788,
+    "ACT_MP_ATTACK_AIRWALK_PRIMARYFIRE": 786,
+    "ACT_MP_ATTACK_AIRWALK_SECONDARYFIRE": 787,
+    "ACT_MP_ATTACK_CROUCH_GRENADE": 785,
+    "ACT_MP_ATTACK_CROUCH_PRIMARYFIRE": 783,
+    "ACT_MP_ATTACK_CROUCH_SECONDARYFIRE": 784,
+    "ACT_MP_ATTACK_STAND_GRENADE": 781,
+    "ACT_MP_ATTACK_STAND_GRENADE_PULLOUT": 782,
+    "ACT_MP_ATTACK_STAND_PRIMARYFIRE": 779,
+    "ACT_MP_ATTACK_STAND_SECONDARYFIRE": 780,
+    "ACT_MP_CROUCHSLIDE": 753,
+    "ACT_MP_CROUCHSLIDE_AIR": 759,
+    "ACT_MP_CROUCHSLIDE_END_BACKWARD_LEFT": 755,
+    "ACT_MP_CROUCHSLIDE_END_BACKWARD_RIGHT": 756,
+    "ACT_MP_CROUCHSLIDE_END_FORWARD": 754,
+    "ACT_MP_CROUCHSLIDE_END_LEFT": 757,
+    "ACT_MP_CROUCHSLIDE_END_RIGHT": 758,
+    "ACT_MP_CROUCHWALK": 675,
+    "ACT_MP_CROUCHWALK_BACKWARD": 677,
+    "ACT_MP_CROUCHWALK_FORWARD": 676,
+    "ACT_MP_CROUCHWALK_LEFT": 678,
+    "ACT_MP_CROUCHWALK_MELEE": 854,
+    "ACT_MP_CROUCHWALK_PRIMARY": 841,
+    "ACT_MP_CROUCHWALK_RIGHT": 679,
+    "ACT_MP_CROUCH_DEPLOYED": 652,
+    "ACT_MP_CROUCH_DEPLOYED_IDLE": 651,
+    "ACT_MP_CROUCH_IDLE": 650,
+    "ACT_MP_CROUCH_MELEE": 850,
+    "ACT_MP_CROUCH_PRIMARY": 837,
+    "ACT_MP_DEATH_CROUCH": 865,
+    "ACT_MP_DEATH_CRUSH": 863,
+    "ACT_MP_DEATH_CRUSH_PRIMARY": 882,
+    "ACT_MP_DEATH_GENERIC": 864,
+    "ACT_MP_DEATH_RUN": 871,
+    "ACT_MP_DEATH_RUN_BACKWARD": 873,
+    "ACT_MP_DEATH_RUN_FORWARD": 872,
+    "ACT_MP_DEATH_RUN_LEFT": 874,
+    "ACT_MP_DEATH_RUN_RIGHT": 875,
+    "ACT_MP_DEATH_SPRINT": 876,
+    "ACT_MP_DEATH_SPRINT_FORWARD": 877,
+    "ACT_MP_DEATH_WALK": 866,
+    "ACT_MP_DEATH_WALK_BACKWARD": 868,
+    "ACT_MP_DEATH_WALK_FORWARD": 867,
+    "ACT_MP_DEATH_WALK_LEFT": 869,
+    "ACT_MP_DEATH_WALK_RIGHT": 870,
+    "ACT_MP_DEPLOYED": 721,
+    "ACT_MP_DEPLOYED_IDLE": 653,
+    "ACT_MP_DEPLOYED_PRIMARY": 846,
+    "ACT_MP_DODGE": 723,
+    "ACT_MP_DODGE_BACKWARD": 725,
+    "ACT_MP_DODGE_FLOAT": 728,
+    "ACT_MP_DODGE_FLOAT_BACKWARD": 730,
+    "ACT_MP_DODGE_FLOAT_FORWARD": 729,
+    "ACT_MP_DODGE_FLOAT_LEFT": 731,
+    "ACT_MP_DODGE_FLOAT_RIGHT": 732,
+    "ACT_MP_DODGE_FORWARD": 724,
+    "ACT_MP_DODGE_LAND": 733,
+    "ACT_MP_DODGE_LAND_BACKWARD": 735,
+    "ACT_MP_DODGE_LAND_FORWARD": 734,
+    "ACT_MP_DODGE_LAND_LEFT": 736,
+    "ACT_MP_DODGE_LAND_RIGHT": 737,
+    "ACT_MP_DODGE_LEFT": 726,
+    "ACT_MP_DODGE_RIGHT": 727,
+    "ACT_MP_DOUBLEJUMP": 720,
+    "ACT_MP_DOWNED_CRAWL": 816,
+    "ACT_MP_DOWNED_CRAWL_BACKWARD": 818,
+    "ACT_MP_DOWNED_CRAWL_FORWARD": 817,
+    "ACT_MP_DOWNED_CRAWL_LEFT": 819,
+    "ACT_MP_DOWNED_CRAWL_RIGHT": 820,
+    "ACT_MP_DOWNED_IDLE": 815,
+    "ACT_MP_DROWNING_PRIMARY": 879,
+    "ACT_MP_EQUIP_FROM_PISTOL_TO_PISTOL": 805,
+    "ACT_MP_EQUIP_FROM_PISTOL_TO_RIFLE": 806,
+    "ACT_MP_EQUIP_FROM_PISTOL_TO_ROCKET": 807,
+    "ACT_MP_EQUIP_FROM_RIFLE_TO_PISTOL": 803,
+    "ACT_MP_EQUIP_FROM_RIFLE_TO_RIFLE": 802,
+    "ACT_MP_EQUIP_FROM_RIFLE_TO_ROCKET": 804,
+    "ACT_MP_EQUIP_FROM_ROCKET_TO_PISTOL": 810,
+    "ACT_MP_EQUIP_FROM_ROCKET_TO_RIFLE": 809,
+    "ACT_MP_EQUIP_FROM_ROCKET_TO_ROCKET": 808,
+    "ACT_MP_FREEFALL": 762,
+    "ACT_MP_FREEFALL_ANTICIPATE": 763,
+    "ACT_MP_FREEFALL_TRANSITION_FROM_ANTICIPATE": 765,
+    "ACT_MP_FREEFALL_TRANSITION_TO_ANTICIPATE": 764,
+    "ACT_MP_GESTURE_FLINCH_BACKWARDS": 859,
+    "ACT_MP_GESTURE_FLINCH_FORWARDS": 861,
+    "ACT_MP_GESTURE_FLINCH_LEFT": 860,
+    "ACT_MP_GESTURE_FLINCH_RIGHT": 862,
+    "ACT_MP_GESTURE_GRAPPLE_FIRE": 761,
+    "ACT_MP_GRAPPLE": 760,
+    "ACT_MP_JUMP": 692,
+    "ACT_MP_JUMP_FLOAT": 694,
+    "ACT_MP_JUMP_FLOAT_MELEE": 857,
+    "ACT_MP_JUMP_FLOAT_PRIMARY": 844,
+    "ACT_MP_JUMP_IMPACT_E": 716,
+    "ACT_MP_JUMP_IMPACT_N": 715,
+    "ACT_MP_JUMP_IMPACT_S": 718,
+    "ACT_MP_JUMP_IMPACT_TOP": 719,
+    "ACT_MP_JUMP_IMPACT_W": 717,
+    "ACT_MP_JUMP_LAND": 695,
+    "ACT_MP_JUMP_LAND_BACKWARD": 697,
+    "ACT_MP_JUMP_LAND_FORWARD": 696,
+    "ACT_MP_JUMP_LAND_HIGH": 710,
+    "ACT_MP_JUMP_LAND_HIGH_BACKWARD": 712,
+    "ACT_MP_JUMP_LAND_HIGH_FORWARD": 711,
+    "ACT_MP_JUMP_LAND_HIGH_LEFT": 713,
+    "ACT_MP_JUMP_LAND_HIGH_RIGHT": 714,
+    "ACT_MP_JUMP_LAND_LEFT": 698,
+    "ACT_MP_JUMP_LAND_LOW": 700,
+    "ACT_MP_JUMP_LAND_LOW_BACKWARD": 702,
+    "ACT_MP_JUMP_LAND_LOW_FORWARD": 701,
+    "ACT_MP_JUMP_LAND_LOW_LEFT": 703,
+    "ACT_MP_JUMP_LAND_LOW_RIGHT": 704,
+    "ACT_MP_JUMP_LAND_MEDIUM": 705,
+    "ACT_MP_JUMP_LAND_MEDIUM_BACKWARD": 707,
+    "ACT_MP_JUMP_LAND_MEDIUM_FORWARD": 706,
+    "ACT_MP_JUMP_LAND_MEDIUM_LEFT": 708,
+    "ACT_MP_JUMP_LAND_MEDIUM_RIGHT": 709,
+    "ACT_MP_JUMP_LAND_MELEE": 858,
+    "ACT_MP_JUMP_LAND_PRIMARY": 845,
+    "ACT_MP_JUMP_LAND_RIGHT": 699,
+    "ACT_MP_JUMP_MELEE": 855,
+    "ACT_MP_JUMP_PRIMARY": 842,
+    "ACT_MP_JUMP_START": 693,
+    "ACT_MP_JUMP_START_MELEE": 856,
+    "ACT_MP_JUMP_START_PRIMARY": 843,
+    "ACT_MP_LONG_FALL_PRIMARY": 880,
+    "ACT_MP_LOOT_IDLE_CROUCH": 812,
+    "ACT_MP_LOOT_IDLE_STAND": 811,
+    "ACT_MP_MANTLE_ABOVE": 771,
+    "ACT_MP_MANTLE_BELOW": 769,
+    "ACT_MP_MANTLE_CROUCH_ABOVE": 775,
+    "ACT_MP_MANTLE_CROUCH_BELOW": 773,
+    "ACT_MP_MANTLE_CROUCH_HIGH": 776,
+    "ACT_MP_MANTLE_CROUCH_LEVEL": 774,
+    "ACT_MP_MANTLE_HIGH": 772,
+    "ACT_MP_MANTLE_IDLE": 777,
+    "ACT_MP_MANTLE_JUMPOFF": 778,
+    "ACT_MP_MANTLE_LEVEL": 770,
+    "ACT_MP_MELEE": 799,
+    "ACT_MP_MELEE_KNIFE": 801,
+    "ACT_MP_MELEE_KNIFE_FIRST": 800,
+    "ACT_MP_MENU_DETAILS_IDLE": 830,
+    "ACT_MP_MENU_DETAILS_INTRO": 829,
+    "ACT_MP_MENU_GROUPSHOT_SLOT_A": 832,
+    "ACT_MP_MENU_GROUPSHOT_SLOT_B": 833,
+    "ACT_MP_MENU_GROUPSHOT_SLOT_C": 834,
+    "ACT_MP_MENU_LOBBY_CENTER_IDLE": 822,
+    "ACT_MP_MENU_LOBBY_LEFT_IDLE": 821,
+    "ACT_MP_MENU_LOBBY_RIGHT_IDLE": 823,
+    "ACT_MP_MENU_LOBBY_SELECT_IDLE": 824,
+    "ACT_MP_MENU_LOOT_CEREMONY_IDLE": 835,
+    "ACT_MP_MENU_MAIN_IDLE": 826,
+    "ACT_MP_MENU_MAIN_INTRO": 825,
+    "ACT_MP_MENU_READYUP_IDLE": 828,
+    "ACT_MP_MENU_READYUP_INTRO": 827,
+    "ACT_MP_MENU_SQUAD_IDLE": 831,
+    "ACT_MP_OFFHAND_CHARGING": 794,
+    "ACT_MP_OFFHAND_CHARGING_ALT_1": 795,
+    "ACT_MP_OFFHAND_CHARGING_ALT_2": 796,
+    "ACT_MP_OFFHAND_CHARGING_ALT_3": 797,
+    "ACT_MP_OFFHAND_CHARGING_ALT_4": 798,
+    "ACT_MP_OFFHAND_END": 792,
+    "ACT_MP_OFFHAND_FIRE": 793,
+    "ACT_MP_OFFHAND_START": 791,
+    "ACT_MP_RELOAD_CROUCH": 790,
+    "ACT_MP_RELOAD_STAND": 789,
+    "ACT_MP_RUN": 654,
+    "ACT_MP_RUN_BACKWARD": 656,
+    "ACT_MP_RUN_FORWARD": 655,
+    "ACT_MP_RUN_LEFT": 657,
+    "ACT_MP_RUN_MELEE": 851,
+    "ACT_MP_RUN_PRIMARY": 838,
+    "ACT_MP_RUN_RIGHT": 658,
+    "ACT_MP_RUN_SECONDARY": 848,
+    "ACT_MP_RUN_SPEEDPAINT_PRIMARY": 878,
+    "ACT_MP_SLIDE": 687,
+    "ACT_MP_SLIDE_BACKWARD": 689,
+    "ACT_MP_SLIDE_FORWARD": 688,
+    "ACT_MP_SLIDE_LEFT": 690,
+    "ACT_MP_SLIDE_RIGHT": 691,
+    "ACT_MP_SPRINT": 685,
+    "ACT_MP_STAGGERED_CROUCHWALK": 680,
+    "ACT_MP_STAGGERED_CROUCHWALK_BACKWARD": 682,
+    "ACT_MP_STAGGERED_CROUCHWALK_FORWARD": 681,
+    "ACT_MP_STAGGERED_CROUCHWALK_LEFT": 683,
+    "ACT_MP_STAGGERED_CROUCHWALK_RIGHT": 684,
+    "ACT_MP_STAGGERED_RUN": 659,
+    "ACT_MP_STAGGERED_RUN_BACKWARD": 661,
+    "ACT_MP_STAGGERED_RUN_FORWARD": 660,
+    "ACT_MP_STAGGERED_RUN_LEFT": 662,
+    "ACT_MP_STAGGERED_RUN_RIGHT": 663,
+    "ACT_MP_STAGGERED_SPRINT": 686,
+    "ACT_MP_STAGGERED_WALK": 669,
+    "ACT_MP_STAGGERED_WALK_BACKWARD": 671,
+    "ACT_MP_STAGGERED_WALK_FORWARD": 670,
+    "ACT_MP_STAGGERED_WALK_LEFT": 672,
+    "ACT_MP_STAGGERED_WALK_RIGHT": 673,
+    "ACT_MP_STAND_IDLE": 649,
+    "ACT_MP_STAND_MELEE": 849,
+    "ACT_MP_STAND_PRIMARY": 836,
+    "ACT_MP_STAND_SECONDARY": 847,
+    "ACT_MP_TRACTORBEAM_FLOAT_PRIMARY": 881,
+    "ACT_MP_TRAVERSAL_WINDOW_LEFT": 767,
+    "ACT_MP_TRAVERSAL_WINDOW_RIGHT": 768,
+    "ACT_MP_VCD": 722,
+    "ACT_MP_VEHICLE_DRIVER_IDLE": 766,
+    "ACT_MP_WALK": 664,
+    "ACT_MP_WALK_BACKWARD": 666,
+    "ACT_MP_WALK_FORWARD": 665,
+    "ACT_MP_WALK_LEFT": 667,
+    "ACT_MP_WALK_MELEE": 852,
+    "ACT_MP_WALK_PRIMARY": 839,
+    "ACT_MP_WALK_RIGHT": 668,
+    "ACT_MP_WALLHANG_FRONT": 749,
+    "ACT_MP_WALLHANG_IDLE": 745,
+    "ACT_MP_WALLHANG_LEFT": 746,
+    "ACT_MP_WALLHANG_RIGHT": 747,
+    "ACT_MP_WALLHANG_UP": 748,
+    "ACT_MP_WALLJUMP_LEFT": 750,
+    "ACT_MP_WALLJUMP_RIGHT": 751,
+    "ACT_MP_WALLJUMP_UP": 752,
+    "ACT_MP_WALLRUN_FALL_BACK": 741,
+    "ACT_MP_WALLRUN_FALL_FRONT": 742,
+    "ACT_MP_WALLRUN_FALL_LEFT": 743,
+    "ACT_MP_WALLRUN_FALL_RIGHT": 744,
+    "ACT_MP_WALLRUN_LEFT": 739,
+    "ACT_MP_WALLRUN_RIGHT": 740,
+    "ACT_MP_WALLRUN_UP": 738,
+    "ACT_OPEN_DOOR": 252,
+    "ACT_PIE_OFF_AND_BACK_LEFT": 280,
+    "ACT_PIE_OFF_AND_BACK_RIGHT": 281,
+    "ACT_PIE_OFF_LEFT": 278,
+    "ACT_PIE_OFF_RIGHT": 279,
+    "ACT_RANGE_ATTACK1": 46,
+    "ACT_RANGE_ATTACK1_EVASIVE": 47,
+    "ACT_RANGE_ATTACK1_LOW": 49,
+    "ACT_RANGE_ATTACK1_LOW_SINGLE": 50,
+    "ACT_RANGE_ATTACK1_SINGLE": 48,
+    "ACT_RANGE_ATTACK2": 51,
+    "ACT_RANGE_ATTACK_SMG1": 240,
+    "ACT_RANGE_ATTACK_TWITCH": 52,
+    "ACT_REACT_BULLET": 263,
+    "ACT_REACT_BULLET_FAR": 264,
+    "ACT_REACT_CLOAK_APPEAR_FAR": 266,
+    "ACT_REACT_CLOAK_APPEAR_NEAR": 265,
+    "ACT_REACT_CLOAK_DISAPPEAR_FAR": 268,
+    "ACT_REACT_CLOAK_DISAPPEAR_NEAR": 267,
+    "ACT_REACT_JUMPED_OVER": 258,
+    "ACT_REACT_SURPRISED": 259,
+    "ACT_REACT_SURPRISED_BACK": 262,
+    "ACT_REACT_SURPRISED_LEFT": 260,
+    "ACT_REACT_SURPRISED_RIGHT": 261,
+    "ACT_RELOAD": 141,
+    "ACT_RELOAD_DODGE_LEFT": 282,
+    "ACT_RELOAD_DODGE_RIGHT": 283,
+    "ACT_RELOAD_LOW": 142,
+    "ACT_RESET": 0,
+    "ACT_RODEOED_CROUCHWALK": 446,
+    "ACT_RODEOED_CROUCH_IDLE": 444,
+    "ACT_RODEOED_STAND_IDLE": 443,
+    "ACT_RODEOED_WALK": 445,
+    "ACT_RUN": 20,
+    "ACT_RUN_AIM": 27,
+    "ACT_RUN_AIM_BACKWARD": 29,
+    "ACT_RUN_AIM_DOWN": 33,
+    "ACT_RUN_AIM_FORWARD": 28,
+    "ACT_RUN_AIM_LEFT": 30,
+    "ACT_RUN_AIM_RIGHT": 31,
+    "ACT_RUN_AIM_UP": 32,
+    "ACT_RUN_BACKWARD": 22,
+    "ACT_RUN_CHECK_LEFT": 274,
+    "ACT_RUN_CHECK_RIGHT": 275,
+    "ACT_RUN_CROUCH": 34,
+    "ACT_RUN_CROUCH_AIM": 35,
+    "ACT_RUN_DOWN": 26,
+    "ACT_RUN_FORWARD": 21,
+    "ACT_RUN_LEFT": 23,
+    "ACT_RUN_PEEK_CORNER_LEFT": 276,
+    "ACT_RUN_PEEK_CORNER_RIGHT": 277,
+    "ACT_RUN_RIGHT": 24,
+    "ACT_RUN_TO_CROUCH_135_LEFT": 370,
+    "ACT_RUN_TO_CROUCH_135_RIGHT": 364,
+    "ACT_RUN_TO_CROUCH_180_LEFT": 371,
+    "ACT_RUN_TO_CROUCH_180_RIGHT": 363,
+    "ACT_RUN_TO_CROUCH_45_LEFT": 368,
+    "ACT_RUN_TO_CROUCH_45_RIGHT": 366,
+    "ACT_RUN_TO_CROUCH_90_LEFT": 369,
+    "ACT_RUN_TO_CROUCH_90_RIGHT": 365,
+    "ACT_RUN_TO_CROUCH_FORWARD": 367,
+    "ACT_RUN_TO_STAND_135_LEFT": 335,
+    "ACT_RUN_TO_STAND_135_RIGHT": 329,
+    "ACT_RUN_TO_STAND_180_LEFT": 336,
+    "ACT_RUN_TO_STAND_180_RIGHT": 328,
+    "ACT_RUN_TO_STAND_45_LEFT": 333,
+    "ACT_RUN_TO_STAND_45_RIGHT": 331,
+    "ACT_RUN_TO_STAND_90_LEFT": 334,
+    "ACT_RUN_TO_STAND_90_RIGHT": 330,
+    "ACT_RUN_TO_STAND_FORWARD": 332,
+    "ACT_RUN_TURN_135_LEFT": 388,
+    "ACT_RUN_TURN_135_RIGHT": 382,
+    "ACT_RUN_TURN_180_LEFT": 389,
+    "ACT_RUN_TURN_180_RIGHT": 381,
+    "ACT_RUN_TURN_45_LEFT": 386,
+    "ACT_RUN_TURN_45_RIGHT": 384,
+    "ACT_RUN_TURN_90_LEFT": 387,
+    "ACT_RUN_TURN_90_RIGHT": 383,
+    "ACT_RUN_TURN_FORWARD": 385,
+    "ACT_RUN_UP": 25,
+    "ACT_SCRIPT_CUSTOM_ATTACK": 44,
+    "ACT_SCRIPT_CUSTOM_ATTACK2": 45,
+    "ACT_SCRIPT_CUSTOM_MOVE": 43,
+    "ACT_SEARCH_AREA_CLEAR": 269,
+    "ACT_SEARCH_CORPSE": 271,
+    "ACT_SEARCH_LEAD_WALK": 273,
+    "ACT_SEARCH_LOOK_AROUND": 270,
+    "ACT_SEARCH_WALK": 272,
+    "ACT_SHOOTING_COVER_ADVANCE_FORWARD": 98,
+    "ACT_SHOOTING_COVER_ADVANCE_FORWARD_L": 99,
+    "ACT_SHOOTING_COVER_ADVANCE_FORWARD_R": 100,
+    "ACT_SHOOTING_COVER_ADVANCE_SIDELEAN": 104,
+    "ACT_SHOOTING_COVER_ADVANCE_SIDELEAN_L": 105,
+    "ACT_SHOOTING_COVER_ADVANCE_SIDELEAN_R": 106,
+    "ACT_SHOOTING_COVER_ARRIVAL_45_L": 112,
+    "ACT_SHOOTING_COVER_ARRIVAL_45_R": 113,
+    "ACT_SHOOTING_COVER_ARRIVAL_FRONT_INV_L": 116,
+    "ACT_SHOOTING_COVER_ARRIVAL_FRONT_INV_R": 117,
+    "ACT_SHOOTING_COVER_ARRIVAL_FRONT_L": 114,
+    "ACT_SHOOTING_COVER_ARRIVAL_FRONT_R": 115,
+    "ACT_SHOOTING_COVER_ARRIVAL_SIDE_L": 110,
+    "ACT_SHOOTING_COVER_ARRIVAL_SIDE_R": 111,
+    "ACT_SHOOTING_COVER_CHECK": 95,
+    "ACT_SHOOTING_COVER_CHECK_L": 96,
+    "ACT_SHOOTING_COVER_CHECK_R": 97,
+    "ACT_SHOOTING_COVER_GRENADE": 118,
+    "ACT_SHOOTING_COVER_GRENADE_ADVANCE": 121,
+    "ACT_SHOOTING_COVER_GRENADE_ADVANCE_L": 122,
+    "ACT_SHOOTING_COVER_GRENADE_ADVANCE_R": 123,
+    "ACT_SHOOTING_COVER_GRENADE_L": 119,
+    "ACT_SHOOTING_COVER_GRENADE_R": 120,
+    "ACT_SHOOTING_COVER_IDLE": 92,
+    "ACT_SHOOTING_COVER_IDLE_L": 93,
+    "ACT_SHOOTING_COVER_IDLE_R": 94,
+    "ACT_SHOOTING_COVER_RETREAT_BACKWARD": 101,
+    "ACT_SHOOTING_COVER_RETREAT_BACKWARD_L": 102,
+    "ACT_SHOOTING_COVER_RETREAT_BACKWARD_R": 103,
+    "ACT_SHOOTING_COVER_RETREAT_SIDELEAN": 107,
+    "ACT_SHOOTING_COVER_RETREAT_SIDELEAN_L": 108,
+    "ACT_SHOOTING_COVER_RETREAT_SIDELEAN_R": 109,
+    "ACT_SIGNAL_ACKNOWLEDGE": 85,
+    "ACT_SIGNAL_ADVANCE": 78,
+    "ACT_SIGNAL_ENRAGE": 91,
+    "ACT_SIGNAL_FORWARD": 79,
+    "ACT_SIGNAL_FORWARD_CROUCH": 89,
+    "ACT_SIGNAL_GROUP": 80,
+    "ACT_SIGNAL_HALT": 81,
+    "ACT_SIGNAL_LEFT": 82,
+    "ACT_SIGNAL_RIGHT": 83,
+    "ACT_SIGNAL_SALUTE": 86,
+    "ACT_SIGNAL_SALUTE_CROUCH": 88,
+    "ACT_SIGNAL_SALUTE_HIGH": 87,
+    "ACT_SIGNAL_TAKECOVER": 84,
+    "ACT_SIGNAL_TAUNT": 90,
+    "ACT_SMALL_FLINCH": 170,
+    "ACT_SPECIAL_ATTACK": 54,
+    "ACT_SPECIAL_ATTACK_END": 55,
+    "ACT_SPECIAL_ATTACK_START": 53,
+    "ACT_SPECIFIC_SEQUENCE": 442,
+    "ACT_SPRINT": 37,
+    "ACT_SPRINT_BACKWARD": 39,
+    "ACT_SPRINT_FORWARD": 38,
+    "ACT_SPRINT_LEFT": 40,
+    "ACT_SPRINT_RIGHT": 41,
+    "ACT_SPRINT_RUNAWAY": 42,
+    "ACT_SPRINT_UNARMED": 36,
+    "ACT_STAND": 77,
+    "ACT_STAND_TO_BACKPEDAL": 315,
+    "ACT_STAND_TO_CRAWL": 284,
+    "ACT_STAND_TO_FLEE_135_LEFT": 379,
+    "ACT_STAND_TO_FLEE_135_RIGHT": 373,
+    "ACT_STAND_TO_FLEE_180_LEFT": 380,
+    "ACT_STAND_TO_FLEE_180_RIGHT": 372,
+    "ACT_STAND_TO_FLEE_45_LEFT": 377,
+    "ACT_STAND_TO_FLEE_45_RIGHT": 375,
+    "ACT_STAND_TO_FLEE_90_LEFT": 378,
+    "ACT_STAND_TO_FLEE_90_RIGHT": 374,
+    "ACT_STAND_TO_FLEE_FORWARD": 376,
+    "ACT_STAND_TO_RUN_135_LEFT": 293,
+    "ACT_STAND_TO_RUN_135_RIGHT": 287,
+    "ACT_STAND_TO_RUN_180_LEFT": 294,
+    "ACT_STAND_TO_RUN_180_RIGHT": 286,
+    "ACT_STAND_TO_RUN_45_LEFT": 291,
+    "ACT_STAND_TO_RUN_45_RIGHT": 289,
+    "ACT_STAND_TO_RUN_90_LEFT": 292,
+    "ACT_STAND_TO_RUN_90_RIGHT": 288,
+    "ACT_STAND_TO_RUN_BLINDFIRE_180": 361,
+    "ACT_STAND_TO_RUN_FORWARD": 290,
+    "ACT_STAND_TO_STAGGER": 285,
+    "ACT_STAND_TO_STRAFE_LEFT": 314,
+    "ACT_STAND_TO_STRAFE_RIGHT": 313,
+    "ACT_STAND_TO_WALK_135_LEFT": 302,
+    "ACT_STAND_TO_WALK_135_RIGHT": 296,
+    "ACT_STAND_TO_WALK_180_LEFT": 303,
+    "ACT_STAND_TO_WALK_180_RIGHT": 295,
+    "ACT_STAND_TO_WALK_45_LEFT": 300,
+    "ACT_STAND_TO_WALK_45_RIGHT": 298,
+    "ACT_STAND_TO_WALK_90_LEFT": 301,
+    "ACT_STAND_TO_WALK_90_RIGHT": 297,
+    "ACT_STAND_TO_WALK_CASUAL_135_LEFT": 311,
+    "ACT_STAND_TO_WALK_CASUAL_135_RIGHT": 305,
+    "ACT_STAND_TO_WALK_CASUAL_180_LEFT": 312,
+    "ACT_STAND_TO_WALK_CASUAL_180_RIGHT": 304,
+    "ACT_STAND_TO_WALK_CASUAL_45_LEFT": 309,
+    "ACT_STAND_TO_WALK_CASUAL_45_RIGHT": 307,
+    "ACT_STAND_TO_WALK_CASUAL_90_LEFT": 310,
+    "ACT_STAND_TO_WALK_CASUAL_90_RIGHT": 306,
+    "ACT_STAND_TO_WALK_CASUAL_FORWARD": 308,
+    "ACT_STAND_TO_WALK_FORWARD": 299,
+    "ACT_STRAFE_TO_CROUCH_BACKPEDAL": 360,
+    "ACT_STRAFE_TO_CROUCH_LEFT": 359,
+    "ACT_STRAFE_TO_CROUCH_RIGHT": 358,
+    "ACT_STRAFE_TO_STAND_BACKPEDAL": 357,
+    "ACT_STRAFE_TO_STAND_LEFT": 356,
+    "ACT_STRAFE_TO_STAND_RIGHT": 355,
+    "ACT_STUNNED": 172,
+    "ACT_SWITCH_WEAPON": 143,
+    "ACT_THROW_GRENADE": 56,
+    "ACT_TRANSITION": 6,
+    "ACT_TRANSITION_TO_DOWNED_FROM_STANDING": 813,
+    "ACT_TRANSITION_TO_STANDING_FROM_DOWNED": 814,
+    "ACT_TRAVERSE_ACROSS_1024": 433,
+    "ACT_TRAVERSE_ACROSS_1024_DOWN_256": 435,
+    "ACT_TRAVERSE_ACROSS_1024_REVERSE": 434,
+    "ACT_TRAVERSE_ACROSS_1024_UP_256": 436,
+    "ACT_TRAVERSE_ACROSS_128": 423,
+    "ACT_TRAVERSE_ACROSS_128_REVERSE": 424,
+    "ACT_TRAVERSE_ACROSS_256": 425,
+    "ACT_TRAVERSE_ACROSS_256_DOWN_128": 427,
+    "ACT_TRAVERSE_ACROSS_256_REVERSE": 426,
+    "ACT_TRAVERSE_ACROSS_256_UP_128": 428,
+    "ACT_TRAVERSE_ACROSS_512": 429,
+    "ACT_TRAVERSE_ACROSS_512_DOWN_128": 431,
+    "ACT_TRAVERSE_ACROSS_512_REVERSE": 430,
+    "ACT_TRAVERSE_ACROSS_512_UP_128": 432,
+    "ACT_TRAVERSE_DOOR": 422,
+    "ACT_TRAVERSE_DOWN_128": 411,
+    "ACT_TRAVERSE_DOWN_256": 412,
+    "ACT_TRAVERSE_DOWN_40": 409,
+    "ACT_TRAVERSE_DOWN_64": 410,
+    "ACT_TRAVERSE_DOWN_640": 413,
+    "ACT_TRAVERSE_DOWN_WINDOW_192": 437,
+    "ACT_TRAVERSE_DOWN_WINDOW_256": 439,
+    "ACT_TRAVERSE_OVER": 421,
+    "ACT_TRAVERSE_UP_128": 416,
+    "ACT_TRAVERSE_UP_256": 417,
+    "ACT_TRAVERSE_UP_256_CLIMB": 418,
+    "ACT_TRAVERSE_UP_40": 414,
+    "ACT_TRAVERSE_UP_64": 415,
+    "ACT_TRAVERSE_UP_640": 419,
+    "ACT_TRAVERSE_UP_640_CLIMB": 420,
+    "ACT_TRAVERSE_UP_WINDOW_192": 438,
+    "ACT_TRAVERSE_UP_WINDOW_256": 440,
+    "ACT_UNDEPLOY": 257,
+    "ACT_VICTORY_DANCE": 146,
+    "ACT_VM_ADS_IN": 460,
+    "ACT_VM_ADS_IN_ALT1": 461,
+    "ACT_VM_ADS_IN_ALT2": 462,
+    "ACT_VM_ADS_IN_ALT3": 463,
+    "ACT_VM_ADS_OUT": 464,
+    "ACT_VM_ADS_OUT_ALT1": 465,
+    "ACT_VM_ADS_OUT_ALT2": 466,
+    "ACT_VM_ADS_OUT_ALT3": 467,
+    "ACT_VM_CHARGE": 472,
+    "ACT_VM_CHARGE_LEVEL_INCREASE": 477,
+    "ACT_VM_CHARGE_VER1": 473,
+    "ACT_VM_CHARGE_VER2": 474,
+    "ACT_VM_CHARGE_VER3": 475,
+    "ACT_VM_CHARGE_VER4": 476,
+    "ACT_VM_COOLDOWN": 548,
+    "ACT_VM_COOLDOWN_OVERHEAT": 549,
+    "ACT_VM_COOLDOWN_OVERHEAT_LATE1": 550,
+    "ACT_VM_COOLDOWN_OVERHEAT_LATE2": 551,
+    "ACT_VM_COOLDOWN_OVERHEAT_LATE3": 552,
+    "ACT_VM_DASH": 553,
+    "ACT_VM_DISCARD": 459,
+    "ACT_VM_DOUBLEJUMP": 559,
+    "ACT_VM_DRAW": 449,
+    "ACT_VM_DRAWCATCH": 452,
+    "ACT_VM_DRAWFIRST": 451,
+    "ACT_VM_DRAW_TO_SPRINT": 450,
+    "ACT_VM_DRYFIRE": 526,
+    "ACT_VM_FIDGET": 479,
+    "ACT_VM_GRAPPLE_IDLE": 555,
+    "ACT_VM_GRAPPLE_START": 554,
+    "ACT_VM_GRAPPLE_STOP": 556,
+    "ACT_VM_HAULBACK": 531,
+    "ACT_VM_HITCENTER": 527,
+    "ACT_VM_HITCENTER2": 528,
+    "ACT_VM_HOLSTER": 453,
+    "ACT_VM_HOLSTER_FROM_SPRINT": 454,
+    "ACT_VM_IDLE": 468,
+    "ACT_VM_IDLE_ALT1": 469,
+    "ACT_VM_IDLE_ALT2": 470,
+    "ACT_VM_IDLE_ALT3": 471,
+    "ACT_VM_JUMP": 558,
+    "ACT_VM_LAND": 560,
+    "ACT_VM_LAND_HIGH": 563,
+    "ACT_VM_LAND_LOW": 561,
+    "ACT_VM_LAND_MEDIUM": 562,
+    "ACT_VM_LOWER": 458,
+    "ACT_VM_MANTLE_ABOVE": 571,
+    "ACT_VM_MANTLE_BELOW": 569,
+    "ACT_VM_MANTLE_CROUCH_ABOVE": 575,
+    "ACT_VM_MANTLE_CROUCH_BELOW": 573,
+    "ACT_VM_MANTLE_CROUCH_HIGH": 576,
+    "ACT_VM_MANTLE_CROUCH_LEVEL": 574,
+    "ACT_VM_MANTLE_HIGH": 572,
+    "ACT_VM_MANTLE_IDLE": 577,
+    "ACT_VM_MANTLE_JUMPOFF": 578,
+    "ACT_VM_MANTLE_LEVEL": 570,
+    "ACT_VM_MELEE_ATTACK1": 493,
+    "ACT_VM_MELEE_ATTACK2": 494,
+    "ACT_VM_MELEE_ATTACK3": 495,
+    "ACT_VM_MELEE_CHARGE": 498,
+    "ACT_VM_MELEE_KNIFE": 497,
+    "ACT_VM_MELEE_KNIFE_FIRST": 496,
+    "ACT_VM_MISSCENTER": 529,
+    "ACT_VM_MISSCENTER2": 530,
+    "ACT_VM_ONEHANDED_ADS_IN": 579,
+    "ACT_VM_ONEHANDED_ADS_IN_ALT1": 580,
+    "ACT_VM_ONEHANDED_ADS_IN_ALT2": 581,
+    "ACT_VM_ONEHANDED_ADS_IN_ALT3": 582,
+    "ACT_VM_ONEHANDED_ADS_OUT": 583,
+    "ACT_VM_ONEHANDED_ADS_OUT_ALT1": 584,
+    "ACT_VM_ONEHANDED_ADS_OUT_ALT2": 585,
+    "ACT_VM_ONEHANDED_ADS_OUT_ALT3": 586,
+    "ACT_VM_ONEHANDED_CHARGE": 591,
+    "ACT_VM_ONEHANDED_COOLDOWN_OVERHEAT": 644,
+    "ACT_VM_ONEHANDED_COOLDOWN_OVERHEAT_LATE1": 645,
+    "ACT_VM_ONEHANDED_COOLDOWN_OVERHEAT_LATE2": 646,
+    "ACT_VM_ONEHANDED_COOLDOWN_OVERHEAT_LATE3": 647,
+    "ACT_VM_ONEHANDED_DRAW": 632,
+    "ACT_VM_ONEHANDED_DRAWFIRST": 633,
+    "ACT_VM_ONEHANDED_HOLSTER": 634,
+    "ACT_VM_ONEHANDED_IDLE": 587,
+    "ACT_VM_ONEHANDED_IDLE_ALT1": 588,
+    "ACT_VM_ONEHANDED_IDLE_ALT2": 589,
+    "ACT_VM_ONEHANDED_IDLE_ALT3": 590,
+    "ACT_VM_ONEHANDED_LOWER": 635,
+    "ACT_VM_ONEHANDED_PRIMARYATTACK": 593,
+    "ACT_VM_ONEHANDED_PRIMARYATTACK_ALT1": 594,
+    "ACT_VM_ONEHANDED_PRIMARYATTACK_ALT1_SEQUENTIAL": 598,
+    "ACT_VM_ONEHANDED_PRIMARYATTACK_ALT2": 595,
+    "ACT_VM_ONEHANDED_PRIMARYATTACK_ALT2_SEQUENTIAL": 599,
+    "ACT_VM_ONEHANDED_PRIMARYATTACK_ALT3": 596,
+    "ACT_VM_ONEHANDED_PRIMARYATTACK_ALT3_SEQUENTIAL": 600,
+    "ACT_VM_ONEHANDED_PRIMARYATTACK_SEQUENTIAL": 597,
+    "ACT_VM_ONEHANDED_RAISE": 636,
+    "ACT_VM_ONEHANDED_RAISE_FROM_MELEE": 638,
+    "ACT_VM_ONEHANDED_RAISE_FROM_SPRINT": 637,
+    "ACT_VM_ONEHANDED_RECHAMBER": 628,
+    "ACT_VM_ONEHANDED_RECHAMBER_LATE1": 629,
+    "ACT_VM_ONEHANDED_RECHAMBER_LATE2": 630,
+    "ACT_VM_ONEHANDED_RECHAMBER_LATE3": 631,
+    "ACT_VM_ONEHANDED_RELOAD": 601,
+    "ACT_VM_ONEHANDED_RELOADEMPTY": 607,
+    "ACT_VM_ONEHANDED_RELOADEMPTY_ALT1": 619,
+    "ACT_VM_ONEHANDED_RELOADEMPTY_LATE1": 608,
+    "ACT_VM_ONEHANDED_RELOADEMPTY_LATE1_ALT1": 620,
+    "ACT_VM_ONEHANDED_RELOADEMPTY_LATE2": 609,
+    "ACT_VM_ONEHANDED_RELOADEMPTY_LATE2_ALT1": 621,
+    "ACT_VM_ONEHANDED_RELOADEMPTY_LATE3": 610,
+    "ACT_VM_ONEHANDED_RELOADEMPTY_LATE3_ALT1": 622,
+    "ACT_VM_ONEHANDED_RELOADEMPTY_LATE4": 611,
+    "ACT_VM_ONEHANDED_RELOADEMPTY_LATE4_ALT1": 623,
+    "ACT_VM_ONEHANDED_RELOADEMPTY_LATE5": 612,
+    "ACT_VM_ONEHANDED_RELOADEMPTY_LATE5_ALT1": 624,
+    "ACT_VM_ONEHANDED_RELOAD_ALT1": 613,
+    "ACT_VM_ONEHANDED_RELOAD_LATE1": 602,
+    "ACT_VM_ONEHANDED_RELOAD_LATE1_ALT1": 614,
+    "ACT_VM_ONEHANDED_RELOAD_LATE2": 603,
+    "ACT_VM_ONEHANDED_RELOAD_LATE2_ALT1": 615,
+    "ACT_VM_ONEHANDED_RELOAD_LATE3": 604,
+    "ACT_VM_ONEHANDED_RELOAD_LATE3_ALT1": 616,
+    "ACT_VM_ONEHANDED_RELOAD_LATE4": 605,
+    "ACT_VM_ONEHANDED_RELOAD_LATE4_ALT1": 617,
+    "ACT_VM_ONEHANDED_RELOAD_LATE5": 606,
+    "ACT_VM_ONEHANDED_RELOAD_LATE5_ALT1": 618,
+    "ACT_VM_ONEHANDED_SEGMENTEDEMPTYRELOAD_END": 627,
+    "ACT_VM_ONEHANDED_SEGMENTEDRELOAD_END": 626,
+    "ACT_VM_ONEHANDED_SEGMENTEDRELOAD_LOOP": 625,
+    "ACT_VM_ONEHANDED_SPRINT": 592,
+    "ACT_VM_ONEHANDED_SUSTAINED_DISCHARGE": 648,
+    "ACT_VM_ONEHANDED_TOSS": 639,
+    "ACT_VM_ONEHANDED_TOSS_HOLD": 643,
+    "ACT_VM_ONEHANDED_TOSS_OVERHEAD": 640,
+    "ACT_VM_ONEHANDED_TOSS_PREP": 641,
+    "ACT_VM_ONEHANDED_TOSS_PREP_PULLOUT": 642,
+    "ACT_VM_PICKUP": 535,
+    "ACT_VM_PRIMARYATTACK": 484,
+    "ACT_VM_PRIMARYATTACK_ALT1": 485,
+    "ACT_VM_PRIMARYATTACK_ALT1_SEQUENTIAL": 489,
+    "ACT_VM_PRIMARYATTACK_ALT2": 486,
+    "ACT_VM_PRIMARYATTACK_ALT2_SEQUENTIAL": 490,
+    "ACT_VM_PRIMARYATTACK_ALT3": 487,
+    "ACT_VM_PRIMARYATTACK_ALT3_SEQUENTIAL": 491,
+    "ACT_VM_PRIMARYATTACK_SEQUENTIAL": 488,
+    "ACT_VM_PULLBACK": 480,
+    "ACT_VM_PULLBACK_HIGH": 481,
+    "ACT_VM_PULLBACK_LOW": 482,
+    "ACT_VM_RAISE": 455,
+    "ACT_VM_RAISE_FROM_MELEE": 457,
+    "ACT_VM_RAISE_FROM_SPRINT": 456,
+    "ACT_VM_RECHAMBER": 537,
+    "ACT_VM_RECHAMBER_LATE1": 538,
+    "ACT_VM_RECHAMBER_LATE2": 539,
+    "ACT_VM_RECHAMBER_LATE3": 540,
+    "ACT_VM_RECOIL1": 532,
+    "ACT_VM_RECOIL2": 533,
+    "ACT_VM_RECOIL3": 534,
+    "ACT_VM_RELEASE": 536,
+    "ACT_VM_RELOAD": 499,
+    "ACT_VM_RELOADEMPTY": 505,
+    "ACT_VM_RELOADEMPTY_ALT1": 517,
+    "ACT_VM_RELOADEMPTY_LATE1": 506,
+    "ACT_VM_RELOADEMPTY_LATE1_ALT1": 518,
+    "ACT_VM_RELOADEMPTY_LATE2": 507,
+    "ACT_VM_RELOADEMPTY_LATE2_ALT1": 519,
+    "ACT_VM_RELOADEMPTY_LATE3": 508,
+    "ACT_VM_RELOADEMPTY_LATE3_ALT1": 520,
+    "ACT_VM_RELOADEMPTY_LATE4": 509,
+    "ACT_VM_RELOADEMPTY_LATE4_ALT1": 521,
+    "ACT_VM_RELOADEMPTY_LATE5": 510,
+    "ACT_VM_RELOADEMPTY_LATE5_ALT1": 522,
+    "ACT_VM_RELOAD_ALT1": 511,
+    "ACT_VM_RELOAD_LATE1": 500,
+    "ACT_VM_RELOAD_LATE1_ALT1": 512,
+    "ACT_VM_RELOAD_LATE2": 501,
+    "ACT_VM_RELOAD_LATE2_ALT1": 513,
+    "ACT_VM_RELOAD_LATE3": 502,
+    "ACT_VM_RELOAD_LATE3_ALT1": 514,
+    "ACT_VM_RELOAD_LATE4": 503,
+    "ACT_VM_RELOAD_LATE4_ALT1": 515,
+    "ACT_VM_RELOAD_LATE5": 504,
+    "ACT_VM_RELOAD_LATE5_ALT1": 516,
+    "ACT_VM_SECONDARYATTACK": 492,
+    "ACT_VM_SEGMENTEDEMPTYRELOAD_END": 525,
+    "ACT_VM_SEGMENTEDRELOAD_END": 524,
+    "ACT_VM_SEGMENTEDRELOAD_LOOP": 523,
+    "ACT_VM_SPRINT": 478,
+    "ACT_VM_SUSTAINED_DISCHARGE": 566,
+    "ACT_VM_THROW": 483,
+    "ACT_VM_TOSS": 542,
+    "ACT_VM_TOSS_HOLD": 546,
+    "ACT_VM_TOSS_HOLD_SPRINTING": 547,
+    "ACT_VM_TOSS_OVERHEAD": 543,
+    "ACT_VM_TOSS_PREP": 544,
+    "ACT_VM_TOSS_PREP_PULLOUT": 545,
+    "ACT_VM_TRAVERSAL_WINDOW_LEFT": 567,
+    "ACT_VM_TRAVERSAL_WINDOW_RIGHT": 568,
+    "ACT_VM_WEAPON_INSPECT": 557,
+    "ACT_VM_WEAPON_MOD_ADD": 564,
+    "ACT_VM_WEAPON_MOD_REMOVE": 565,
+    "ACT_VM_ZIPLINE_MOUNT": 541,
+    "ACT_WALK": 11,
+    "ACT_WALK_AIM": 12,
+    "ACT_WALK_AIM_BACKWARD": 14,
+    "ACT_WALK_AIM_FORWARD": 13,
+    "ACT_WALK_AIM_LEFT": 15,
+    "ACT_WALK_AIM_RIGHT": 16,
+    "ACT_WALK_CARRY": 254,
+    "ACT_WALK_CASUAL": 10,
+    "ACT_WALK_CASUAL_TO_STAND_135_LEFT": 353,
+    "ACT_WALK_CASUAL_TO_STAND_135_RIGHT": 347,
+    "ACT_WALK_CASUAL_TO_STAND_180_LEFT": 354,
+    "ACT_WALK_CASUAL_TO_STAND_180_RIGHT": 346,
+    "ACT_WALK_CASUAL_TO_STAND_45_LEFT": 351,
+    "ACT_WALK_CASUAL_TO_STAND_45_RIGHT": 349,
+    "ACT_WALK_CASUAL_TO_STAND_90_LEFT": 352,
+    "ACT_WALK_CASUAL_TO_STAND_90_RIGHT": 348,
+    "ACT_WALK_CASUAL_TO_STAND_FORWARD": 350,
+    "ACT_WALK_CASUAL_TURN_135_LEFT": 406,
+    "ACT_WALK_CASUAL_TURN_135_RIGHT": 400,
+    "ACT_WALK_CASUAL_TURN_180_LEFT": 407,
+    "ACT_WALK_CASUAL_TURN_180_RIGHT": 399,
+    "ACT_WALK_CASUAL_TURN_45_LEFT": 404,
+    "ACT_WALK_CASUAL_TURN_45_RIGHT": 402,
+    "ACT_WALK_CASUAL_TURN_90_LEFT": 405,
+    "ACT_WALK_CASUAL_TURN_90_RIGHT": 401,
+    "ACT_WALK_CASUAL_TURN_FORWARD": 403,
+    "ACT_WALK_CROUCH": 17,
+    "ACT_WALK_CROUCH_AIM": 18,
+    "ACT_WALK_STUMBLE": 19,
+    "ACT_WALK_TO_STAND_135_LEFT": 344,
+    "ACT_WALK_TO_STAND_135_RIGHT": 338,
+    "ACT_WALK_TO_STAND_180_LEFT": 345,
+    "ACT_WALK_TO_STAND_180_RIGHT": 337,
+    "ACT_WALK_TO_STAND_45_LEFT": 342,
+    "ACT_WALK_TO_STAND_45_RIGHT": 340,
+    "ACT_WALK_TO_STAND_90_LEFT": 343,
+    "ACT_WALK_TO_STAND_90_RIGHT": 339,
+    "ACT_WALK_TO_STAND_FORWARD": 341,
+    "ACT_WALK_TURN_135_LEFT": 397,
+    "ACT_WALK_TURN_135_RIGHT": 391,
+    "ACT_WALK_TURN_180_LEFT": 398,
+    "ACT_WALK_TURN_180_RIGHT": 390,
+    "ACT_WALK_TURN_45_LEFT": 395,
+    "ACT_WALK_TURN_45_RIGHT": 393,
+    "ACT_WALK_TURN_90_LEFT": 396,
+    "ACT_WALK_TURN_90_RIGHT": 392,
+    "ACT_WALK_TURN_FORWARD": 394,
+    "ACT_WALLJUMP_LEFT": 71,
+    "ACT_WALLJUMP_RIGHT": 72,
+    "ACT_WALLRUN_LEFT": 69,
+    "ACT_WALLRUN_RIGHT": 70,
+    "ACT_ZIPLINE_MOUNT": 447,
+    "ACT_ZIPLINING": 448,
+    "AIC_COUNT": 20,
+    "AIC_DUMMIE": 18,
+    "AIC_FLYING_DRONE": 4,
+    "AIC_FRAG_DRONE": 5,
+    "AIC_GOLIATH": 13,
+    "AIC_HUMAN": 0,
+    "AIC_MARVIN": 1,
+    "AIC_OTHER": 19,
+    "AIC_PILOT": 15,
+    "AIC_PROWLER": 12,
+    "AIC_SMALL_TURRET": 10,
+    "AIC_SOLDIER_INFECTED": 16,
+    "AIC_SPECTRE": 6,
+    "AIC_SPIDER": 17,
+    "AIC_STALKER": 7,
+    "AIC_STALKER_CRAWLING": 8,
+    "AIC_SUPER_SPECTRE": 14,
+    "AIC_TITAN": 2,
+    "AIC_TITAN_BUDDY": 3,
+    "AIC_TURRET": 9,
+    "AIC_VEHICLE": 11,
+    "ANALOG_LEFT_X": 0,
+    "ANALOG_LEFT_Y": 1,
+    "ANALOG_L_TRIGGER": 4,
+    "ANALOG_RIGHT_X": 2,
+    "ANALOG_RIGHT_Y": 3,
+    "ANALOG_R_TRIGGER": 5,
+    "ARMORTYPE_HEAVY": 1,
+    "ARMORTYPE_NORMAL": 0,
+    "BLOODHOUND_LIFELINE_PACK": 27,
+    "BLOODHOUND_SKU": 23,
+    "BLOODHOUND_SKU_PACK": 25,
+    "BUTTON_A": 117,
+    "BUTTON_B": 118,
+    "BUTTON_BACK": 123,
+    "BUTTON_DPAD_DOWN": 115,
+    "BUTTON_DPAD_LEFT": 116,
+    "BUTTON_DPAD_RIGHT": 114,
+    "BUTTON_DPAD_UP": 113,
+    "BUTTON_SHOULDER_LEFT": 121,
+    "BUTTON_SHOULDER_RIGHT": 122,
+    "BUTTON_START": 124,
+    "BUTTON_STICK_LEFT": 125,
+    "BUTTON_STICK_RIGHT": 126,
+    "BUTTON_TRIGGER_LEFT": 131,
+    "BUTTON_TRIGGER_LEFT_FULL": 133,
+    "BUTTON_TRIGGER_RIGHT": 132,
+    "BUTTON_TRIGGER_RIGHT_FULL": 134,
+    "BUTTON_X": 119,
+    "BUTTON_Y": 120,
+    "CHANGEDIR_BOTH": 2,
+    "CHANGEDIR_GAIN": 1,
+    "CHANGEDIR_LOSS": 0,
+    "CHANGE_CHUNK_FADE": 2,
+    "CHANGE_CHUNK_FADE_COLOR": 3,
+    "CHANGE_CHUNK_LERP": 1,
+    "CHANGE_NONE": 0,
+    "CHARGE_ACTIVITY_ANIM_COUNT": 5,
+    "CHROMALOOP_CONEWAVELEFT": 5,
+    "CHROMALOOP_CONEWAVEMIDDLE": 6,
+    "CHROMALOOP_CONEWAVERIGHT": 7,
+    "CHROMALOOP_FADE": 12,
+    "CHROMALOOP_HEARTRATE": 10,
+    "CHROMALOOP_HORIZONTALGRADIENT": 2,
+    "CHROMALOOP_LOGO": 8,
+    "CHROMALOOP_PROGRESSBAR": 9,
+    "CHROMALOOP_SMOKE": 4,
+    "CHROMALOOP_SMOOTHNOISE": 0,
+    "CHROMALOOP_SOFTRIPPLES": 1,
+    "CHROMALOOP_SPEED": 11,
+    "CHROMALOOP_VERTICALGRADIENT": 3,
+    "CHROMATRANS_BLEND": 0,
+    "CHROMATRANS_CONELEFT": 7,
+    "CHROMATRANS_CONEMIDDLE": 8,
+    "CHROMATRANS_CONERIGHT": 9,
+    "CHROMATRANS_FLAGS": 2,
+    "CHROMATRANS_HORIZONTAL": 5,
+    "CHROMATRANS_OUTWARD": 6,
+    "CHROMATRANS_SMOKE": 1,
+    "CHROMATRANS_VERTICAL": 3,
+    "CHROMATRANS_VERTICAL_WAVE": 4,
+    "CHROMAWAVE_FLASH": 0,
+    "CHROMAWAVE_HEXAGONS": 5,
+    "CHROMAWAVE_SEMICIRCLE": 7,
+    "CHROMAWAVE_SPARKLE": 6,
+    "CHROMAWAVE_SPLASH": 4,
+    "CHROMAWAVE_VERTICALONE": 1,
+    "CHROMAWAVE_VERTICALTHREE": 3,
+    "CHROMAWAVE_VERTICALTWO": 2,
+    "CLAMP_ELLIPSE": 2,
+    "CLAMP_NONE": 0,
+    "CLAMP_RECT": 1,
+    "CLIENT": false,
+    "COLORID_ARMOR_TEXT_LOOT_TIER0": 61,
+    "COLORID_ARMOR_TEXT_LOOT_TIER1": 62,
+    "COLORID_ARMOR_TEXT_LOOT_TIER2": 63,
+    "COLORID_ARMOR_TEXT_LOOT_TIER3": 64,
+    "COLORID_ARMOR_TEXT_LOOT_TIER4": 65,
+    "COLORID_ARMOR_TEXT_LOOT_TIER5": 66,
+    "COLORID_AVAILABLE_COLOR": 74,
+    "COLORID_COLORID_RANKED_BORDER_COLOR_APEX": 81,
+    "COLORID_COLORID_RANKED_BORDER_COLOR_BRONZE": 76,
+    "COLORID_COLORID_RANKED_BORDER_COLOR_DIAMOND": 80,
+    "COLORID_COLORID_RANKED_BORDER_COLOR_GOLD": 78,
+    "COLORID_COLORID_RANKED_BORDER_COLOR_PLATINUM": 79,
+    "COLORID_COLORID_RANKED_BORDER_COLOR_SILVER": 77,
+    "COLORID_COLORID_RANKED_INSIDE_COLOR_APEX": 87,
+    "COLORID_COLORID_RANKED_INSIDE_COLOR_BRONZE": 82,
+    "COLORID_COLORID_RANKED_INSIDE_COLOR_DIAMOND": 86,
+    "COLORID_COLORID_RANKED_INSIDE_COLOR_GOLD": 84,
+    "COLORID_COLORID_RANKED_INSIDE_COLOR_PLATINUM": 85,
+    "COLORID_COLORID_RANKED_INSIDE_COLOR_SILVER": 83,
+    "COLORID_COLORID_RANKED_REWARD_BORDER_COLOR_APEX": 93,
+    "COLORID_COLORID_RANKED_REWARD_BORDER_COLOR_BRONZE": 88,
+    "COLORID_COLORID_RANKED_REWARD_BORDER_COLOR_DIAMOND": 92,
+    "COLORID_COLORID_RANKED_REWARD_BORDER_COLOR_GOLD": 90,
+    "COLORID_COLORID_RANKED_REWARD_BORDER_COLOR_PLATINUM": 91,
+    "COLORID_COLORID_RANKED_REWARD_BORDER_COLOR_SILVER": 89,
+    "COLORID_COLORID_RANKED_REWARD_INSIDE_COLOR_APEX": 99,
+    "COLORID_COLORID_RANKED_REWARD_INSIDE_COLOR_BRONZE": 94,
+    "COLORID_COLORID_RANKED_REWARD_INSIDE_COLOR_DIAMOND": 98,
+    "COLORID_COLORID_RANKED_REWARD_INSIDE_COLOR_GOLD": 96,
+    "COLORID_COLORID_RANKED_REWARD_INSIDE_COLOR_PLATINUM": 97,
+    "COLORID_COLORID_RANKED_REWARD_INSIDE_COLOR_SILVER": 95,
+    "COLORID_DEFAULT": 0,
+    "COLORID_DIM_LOOT_TIER0": 19,
+    "COLORID_DIM_LOOT_TIER1": 20,
+    "COLORID_DIM_LOOT_TIER2": 21,
+    "COLORID_DIM_LOOT_TIER3": 22,
+    "COLORID_DIM_LOOT_TIER4": 23,
+    "COLORID_DIM_LOOT_TIER5": 24,
+    "COLORID_ENEMY": 1,
+    "COLORID_FRAME_LOOT_TIER0": 43,
+    "COLORID_FRAME_LOOT_TIER1": 44,
+    "COLORID_FRAME_LOOT_TIER2": 45,
+    "COLORID_FRAME_LOOT_TIER3": 46,
+    "COLORID_FRAME_LOOT_TIER4": 47,
+    "COLORID_FRAME_LOOT_TIER5": 48,
+    "COLORID_FRIENDLY": 2,
+    "COLORID_FX_LOOT_TIER0": 49,
+    "COLORID_FX_LOOT_TIER1": 50,
+    "COLORID_FX_LOOT_TIER2": 51,
+    "COLORID_FX_LOOT_TIER3": 52,
+    "COLORID_FX_LOOT_TIER4": 53,
+    "COLORID_FX_LOOT_TIER5": 54,
+    "COLORID_HUD_BLEEDOUT_BAR_COLOR": 68,
+    "COLORID_HUD_BLEEDOUT_COLOR": 67,
+    "COLORID_HUD_HEAL_COLOR": 69,
+    "COLORID_HUD_LOOT_TIER0": 25,
+    "COLORID_HUD_LOOT_TIER1": 26,
+    "COLORID_HUD_LOOT_TIER2": 27,
+    "COLORID_HUD_LOOT_TIER3": 28,
+    "COLORID_HUD_LOOT_TIER4": 29,
+    "COLORID_HUD_LOOT_TIER5": 30,
+    "COLORID_LIFELINE_SHIELD_IMPACT": 70,
+    "COLORID_LIGHT_LOOT_TIER0": 55,
+    "COLORID_LIGHT_LOOT_TIER1": 56,
+    "COLORID_LIGHT_LOOT_TIER2": 57,
+    "COLORID_LIGHT_LOOT_TIER3": 58,
+    "COLORID_LIGHT_LOOT_TIER4": 59,
+    "COLORID_LIGHT_LOOT_TIER5": 60,
+    "COLORID_LOOT_TIER0": 13,
+    "COLORID_LOOT_TIER1": 14,
+    "COLORID_LOOT_TIER2": 15,
+    "COLORID_LOOT_TIER3": 16,
+    "COLORID_LOOT_TIER4": 17,
+    "COLORID_LOOT_TIER5": 18,
+    "COLORID_MEMBER_COLOR0": 3,
+    "COLORID_MEMBER_COLOR1": 4,
+    "COLORID_MEMBER_COLOR2": 5,
+    "COLORID_MEMBER_COLOR3": 6,
+    "COLORID_MEMBER_COLOR4": 7,
+    "COLORID_MEMBER_COLOR5": 8,
+    "COLORID_MEMBER_COLOR6": 9,
+    "COLORID_MEMBER_COLOR7": 10,
+    "COLORID_MEMBER_COLOR8": 11,
+    "COLORID_MEMBER_COLOR9": 12,
+    "COLORID_MENU_TEXT_LOOT_TIER0": 31,
+    "COLORID_MENU_TEXT_LOOT_TIER1": 32,
+    "COLORID_MENU_TEXT_LOOT_TIER2": 33,
+    "COLORID_MENU_TEXT_LOOT_TIER3": 34,
+    "COLORID_MENU_TEXT_LOOT_TIER4": 35,
+    "COLORID_MENU_TEXT_LOOT_TIER5": 36,
+    "COLORID_PING_HIGHLIGHT_DEFAULT0": 71,
+    "COLORID_PING_HIGHLIGHT_DEFAULT1": 72,
+    "COLORID_TEXT_LOOT_TIER0": 37,
+    "COLORID_TEXT_LOOT_TIER1": 38,
+    "COLORID_TEXT_LOOT_TIER2": 39,
+    "COLORID_TEXT_LOOT_TIER3": 40,
+    "COLORID_TEXT_LOOT_TIER4": 41,
+    "COLORID_TEXT_LOOT_TIER5": 42,
+    "COLORID_THREAT_VISION": 73,
+    "COLORID_UNAVAILABLE_COLOR": 75,
+    "CONSOLE_PROG": false,
+    "CONTENTS_AUX": 4,
+    "CONTENTS_BLOCKLOS": 524288,
+    "CONTENTS_BLOCK_PING": 536870912,
+    "CONTENTS_BULLETCLIP": 4194304,
+    "CONTENTS_DEBRIS": 67108864,
+    "CONTENTS_DETAIL": 134217728,
+    "CONTENTS_EMPTY": 0,
+    "CONTENTS_GRATE": 8,
+    "CONTENTS_HITBOX": 1073741824,
+    "CONTENTS_IGNORE_NODRAW_OPAQUE": 8192,
+    "CONTENTS_MONSTER": 33554432,
+    "CONTENTS_MONSTERCLIP": 131072,
+    "CONTENTS_MOVEABLE": 16384,
+    "CONTENTS_NOAIRDROP": 16777216,
+    "CONTENTS_NOCLIMB": 1048576,
+    "CONTENTS_NOGRAPPLE": 2048,
+    "CONTENTS_OCCLUDESOUND": 4096,
+    "CONTENTS_OPAQUE": 128,
+    "CONTENTS_OPERATORCLIP": 8388608,
+    "CONTENTS_OPERATOR_FLOOR": 262144,
+    "CONTENTS_PHYSICSCLIP": 512,
+    "CONTENTS_PLAYERCLIP": 65536,
+    "CONTENTS_SLIME": 16,
+    "CONTENTS_SOLID": 1,
+    "CONTENTS_SOUNDTRIGGER": 1024,
+    "CONTENTS_TESTFOGVOLUME": 256,
+    "CONTENTS_TEST_SOLID_BODY_SHOT": 32768,
+    "CONTENTS_TITANCLIP": 2097152,
+    "CONTENTS_TRANSLUCENT": 268435456,
+    "CONTENTS_WATER": 32,
+    "CONTENTS_WINDOW": 2,
+    "CONTENTS_WINDOW_NOCOLLIDE": 64,
+    "DAMAGE_EVENTS_ONLY": 1,
+    "DAMAGE_NO": 0,
+    "DAMAGE_YES": 2,
+    "DEVELOPER": 0,
+    "DMG_BLAST": 32,
+    "DMG_BULLET": 2,
+    "DMG_BURN": 8,
+    "DMG_CRUSH": 1,
+    "DMG_FALL": 16,
+    "DMG_MELEE_ATTACK": 536870912,
+    "DMG_MELEE_EXECUTION": 1073741824,
+    "DMG_NO_NPC_SOUND_EVENT": 64,
+    "DMG_PREVENT_PHYSICS_FORCE": 1024,
+    "DMG_REMOVENORAGDOLL": 2097152,
+    "DMG_SKEW_FORCE_UPWARD": 128,
+    "DURANGO_PROG": false,
+    "EASING_BACK_IN": 10,
+    "EASING_BACK_INOUT": 12,
+    "EASING_BACK_OUT": 11,
+    "EASING_CIRC_IN": 4,
+    "EASING_CIRC_INOUT": 6,
+    "EASING_CIRC_OUT": 5,
+    "EASING_CUBIC_IN": 7,
+    "EASING_CUBIC_INOUT": 9,
+    "EASING_CUBIC_OUT": 8,
+    "EASING_LINEAR": 0,
+    "EASING_SINE_IN": 1,
+    "EASING_SINE_INOUT": 3,
+    "EASING_SINE_OUT": 2,
+    "ENTITY_ID_LIGHTS_DISABLED": 32,
+    "ENTITY_VISIBLE_EXCLUDE_PARENT_PLAYER": 8,
+    "ENTITY_VISIBLE_ONLY_PARENT_PLAYER": 16,
+    "ENTITY_VISIBLE_TO_ENEMY": 4,
+    "ENTITY_VISIBLE_TO_EVERYONE": 7,
+    "ENTITY_VISIBLE_TO_FRIENDLY": 2,
+    "ENTITY_VISIBLE_TO_NOBODY": 0,
+    "ENTITY_VISIBLE_TO_OWNER": 1,
+    "FOUNDERS_PACK": 5,
+    "FOUNDERS_PACKAGE_BUNDLE": 9,
+    "FOUNDERS_PACKAGE_CONSUMABLE": 11,
+    "FOUNDERS_PACKAGE_DURABLE": 10,
+    "GRX_CURRENCY_COUNT": 4,
+    "GRX_CURRENCY_CRAFTING": 2,
+    "GRX_CURRENCY_CREDITS": 1,
+    "GRX_CURRENCY_PREMIUM": 0,
+    "GRX_CURRENCY_SEASON02_EVENT01": 3,
+    "GRX_HTTPQUERYGOAL_AUTOOPEN_PACK": 16,
+    "GRX_HTTPQUERYGOAL_CRAFT_ITEM": 1,
+    "GRX_HTTPQUERYGOAL_GIVE_ACCOUNT_SEQUENCE_REWARD": 7,
+    "GRX_HTTPQUERYGOAL_GIVE_BATTLEPASS_SEQUENCE_REWARD": 8,
+    "GRX_HTTPQUERYGOAL_GIVE_BONUS_EA_ACCESS_SEQUENCE_REWARD": 9,
+    "GRX_HTTPQUERYGOAL_GIVE_BONUS_EA_PREMIER": 10,
+    "GRX_HTTPQUERYGOAL_GIVE_BONUS_PS_PLUS_SEQUENCE_REWARD": 11,
+    "GRX_HTTPQUERYGOAL_GIVE_BONUS_TWITCH_SEQUENCE_REWARD": 12,
+    "GRX_HTTPQUERYGOAL_GIVE_BONUS_UNKNOWN_SEQUENCE_REWARD": 13,
+    "GRX_HTTPQUERYGOAL_GIVE_BUNDLE_FOUNDER_SEQUENCE_REWARD": 14,
+    "GRX_HTTPQUERYGOAL_GIVE_BUNDLE_STARTER_SEQUENCE_REWARD": 15,
+    "GRX_HTTPQUERYGOAL_GIVE_CURRENCY": 5,
+    "GRX_HTTPQUERYGOAL_GIVE_ITEM": 6,
+    "GRX_HTTPQUERYGOAL_OPEN_PACK": 17,
+    "GRX_HTTPQUERYGOAL_PURCHASE_CHARACTER": 2,
+    "GRX_HTTPQUERYGOAL_PURCHASE_PACK": 3,
+    "GRX_HTTPQUERYGOAL_PURCHASE_STORE_OFFER": 4,
+    "GRX_HTTPQUERYGOAL_REFRESH_USER_INFO": 18,
+    "GRX_HTTPQUERYGOAL_TRANSFER_ENTITLEMENTS": 19,
+    "GRX_HTTPQUERYOWNER_CLIENT": 1,
+    "GRX_HTTPQUERYOWNER_SERVER": 2,
+    "GRX_HTTPQUERYSTATE_ACTIVE": 1,
+    "GRX_HTTPQUERYSTATE_ERROR": 3,
+    "GRX_HTTPQUERYSTATE_INTERRUPTED": 4,
+    "GRX_HTTPQUERYSTATE_NOERROR": 2,
+    "GRX_HTTPQUERYSTATE_NONE": 0,
+    "GRX_INVENTORYERROR_BACKEND": 2,
+    "GRX_INVENTORYERROR_NONE": 0,
+    "GRX_INVENTORYERROR_UNKNOWNITEM": 1,
+    "GRX_INVENTORYSTATE_CLEAN": 3,
+    "GRX_INVENTORYSTATE_DIRTY": 2,
+    "GRX_INVENTORYSTATE_INITIALIZING": 1,
+    "GRX_INVENTORYSTATE_UNINITIALIZED": 0,
+    "GRX_ITEMFLAVORMODE_CONSUMABLE": 3,
+    "GRX_ITEMFLAVORMODE_COUNT": 5,
+    "GRX_ITEMFLAVORMODE_CURRENCY": 4,
+    "GRX_ITEMFLAVORMODE_NONE": 0,
+    "GRX_ITEMFLAVORMODE_PACK": 2,
+    "GRX_ITEMFLAVORMODE_REGULAR": 1,
+    "GRX_OFFERSSTATE_ERROR": 2,
+    "GRX_OFFERSSTATE_READY": 1,
+    "GRX_OFFERSSTATE_UNINITIALIZED": 0,
+    "HATT_ACTIVE_WEAPON_CLIP_AMMO": 15,
+    "HATT_ACTIVE_WEAPON_MAGAZINE_COUNT": 17,
+    "HATT_ACTIVE_WEAPON_MAX_AMMO": 16,
+    "HATT_ACTIVE_WEAPON_NAME": 13,
+    "HATT_ACTIVE_WEAPON_SHORT_NAME": 14,
+    "HATT_CHECK_HUD_EVAC_ETA": 22,
+    "HATT_COUNTDOWN_TIME": 2,
+    "HATT_COUNT_TO": 45,
+    "HATT_DISTANCE_METERS": 43,
+    "HATT_DISTANCE_METERS_PRECISE": 44,
+    "HATT_ENEMY_EVAC_HERE_LEAVING_TIME": 24,
+    "HATT_ENEMY_TEAM_NAME": 4,
+    "HATT_ENEMY_TEAM_ROUND_SCORE": 9,
+    "HATT_ENEMY_TEAM_SCORE": 6,
+    "HATT_ETA_COUNTDOWN_TIME": 25,
+    "HATT_FRIENDLY_EVAC_HERE_LEAVING_TIME": 23,
+    "HATT_FRIENDLY_TEAM_NAME": 3,
+    "HATT_FRIENDLY_TEAM_ROUND_SCORE": 8,
+    "HATT_FRIENDLY_TEAM_SCORE": 5,
+    "HATT_FRIENDLY_VS_ENEMY_TEAM_ROUND_SCORE": 10,
+    "HATT_FRIENDLY_VS_ENEMY_TEAM_SCORE": 7,
+    "HATT_GAME_COUNTDOWN_DAYS_HOURS_MINUTES_SECONDS": 33,
+    "HATT_GAME_COUNTDOWN_DD_HH_MM_SS": 35,
+    "HATT_GAME_COUNTDOWN_HH_MM_SS": 34,
+    "HATT_GAME_COUNTDOWN_HOURS_MINUTES_SECONDS": 32,
+    "HATT_GAME_COUNTDOWN_MINUTES_SECONDS": 30,
+    "HATT_GAME_COUNTDOWN_SECONDS": 29,
+    "HATT_GAME_COUNTDOWN_SECONDS_MILLISECONDS": 31,
+    "HATT_LEAVING_COUNTDOWN_TIME": 26,
+    "HATT_MATCHMAKING_EMPTY_SERVER_SEARCH_ERROR": 28,
+    "HATT_MATCHMAKING_EMPTY_SERVER_SEARCH_STATE": 27,
+    "HATT_NONE": 0,
+    "HATT_OFFHAND_WEAPON_AMMO_0": 20,
+    "HATT_OFFHAND_WEAPON_AMMO_1": 21,
+    "HATT_OFFHAND_WEAPON_NAME_0": 18,
+    "HATT_OFFHAND_WEAPON_NAME_1": 19,
+    "HATT_TOP_COMPETITOR_NAME": 11,
+    "HATT_TOP_COMPETITOR_SCORE": 12,
+    "HATT_UI_COUNTDOWN_DAYS_HOURS_MINUTES_SECONDS": 40,
+    "HATT_UI_COUNTDOWN_DD_HH_MM_SS": 42,
+    "HATT_UI_COUNTDOWN_HH_MM_SS": 41,
+    "HATT_UI_COUNTDOWN_HOURS_MINUTES_SECONDS": 39,
+    "HATT_UI_COUNTDOWN_MINUTES_SECONDS": 37,
+    "HATT_UI_COUNTDOWN_SECONDS": 36,
+    "HATT_UI_COUNTDOWN_SECONDS_MILLISECONDS": 38,
+    "HATT_UPTIME": 1,
+    "HIF_ALLOW_AUTOSPRINT_FORWARD": 1,
+    "HIF_BLOCK_WAYPOINT_FOCUS": 2,
+    "HIGHLIGHT_FLAG_ADS_FADE": 1,
+    "HIGHLIGHT_FLAG_CHECK_OFTEN": 16384,
+    "HIGHLIGHT_FLAG_DISABLE_DEATH_FADE": 65536,
+    "HIGHLIGHT_FLAG_REQUIRE_CAN_PICK_UP_CLIP": 4,
+    "HIGHLIGHT_FLAG_REQUIRE_CAN_PICK_UP_OFFHAND": 8,
+    "HIGHLIGHT_FLAG_REQUIRE_DIFFERENT_TEAM": 256,
+    "HIGHLIGHT_FLAG_REQUIRE_ENEMY_TEAM": 1024,
+    "HIGHLIGHT_FLAG_REQUIRE_FRIENDLY_TEAM": 512,
+    "HIGHLIGHT_FLAG_REQUIRE_HIGH_MOVEMENT": 8192,
+    "HIGHLIGHT_FLAG_REQUIRE_LOCAL_PLAYER_IS_OWNER": 2048,
+    "HIGHLIGHT_FLAG_REQUIRE_LOW_MOVEMENT": 4096,
+    "HIGHLIGHT_FLAG_REQUIRE_NOT_FULL_HEALTH": 2,
+    "HIGHLIGHT_FLAG_REQUIRE_PILOT": 32,
+    "HIGHLIGHT_FLAG_REQUIRE_SAME_TEAM": 128,
+    "HIGHLIGHT_FLAG_REQUIRE_TITAN": 64,
+    "HIGHLIGHT_FLAG_REQUIRE_WEAKPOINT_VISIBLE": 16,
+    "HIGHLIGHT_STATE_MAX_VALUE": 63,
+    "HIGHLIGHT_VIS_ALWAYS": 2,
+    "HIGHLIGHT_VIS_FORCE_ON": 1,
+    "HIGHLIGHT_VIS_FULL_VIEW": 4,
+    "HIGHLIGHT_VIS_LOS": 5,
+    "HIGHLIGHT_VIS_LOS_ENTSONLYCONTENTSBLOCK": 6,
+    "HIGHLIGHT_VIS_NONE": 0,
+    "HIGHLIGHT_VIS_OCCLUDED": 3,
+    "HITGROUP_CHEST": 2,
+    "HITGROUP_COUNT": 9,
+    "HITGROUP_GEAR": 8,
+    "HITGROUP_GENERIC": 0,
+    "HITGROUP_HEAD": 1,
+    "HITGROUP_INVALID": -1,
+    "HITGROUP_LEFTARM": 4,
+    "HITGROUP_LEFTLEG": 6,
+    "HITGROUP_RIGHTARM": 5,
+    "HITGROUP_RIGHTLEG": 7,
+    "HITGROUP_STOMACH": 3,
+    "INTERPOLATOR_ACCEL": 1,
+    "INTERPOLATOR_BOUNCE": 6,
+    "INTERPOLATOR_DEACCEL": 2,
+    "INTERPOLATOR_FLICKER": 4,
+    "INTERPOLATOR_LINEAR": 0,
+    "INTERPOLATOR_PULSE": 3,
+    "INTERPOLATOR_SIMPLESPLINE": 5,
+    "INVITE_CHAT_ROOM_FULL": 1010,
+    "INVITE_CHAT_ROOM_NOT_MEMBER": 1009,
+    "INVITE_NOT_LOCAL_CLIENT_ACTIVE": 1005,
+    "INVITE_NOT_MULTIPLAYER": 1006,
+    "INVITE_NO_SESSION_ID": 1007,
+    "INVITE_OK": 0,
+    "INVITE_ORIGIN_FLAG_NOT_INVITABLE": 1008,
+    "INVITE_ORIGIN_IN_ERROR": 1002,
+    "INVITE_ORIGIN_NOT_ENABLED": 1003,
+    "INVITE_ORIGIN_NOT_INITIALIZED": 1001,
+    "INVITE_ORIGIN_NOT_READY": 1004,
+    "INVITE_PS4_NOT_LOGGED_IN": 1011,
+    "KBT_HELD": 1,
+    "KBT_TAPPED": 0,
+    "KEY_0": 0,
+    "KEY_1": 1,
+    "KEY_2": 2,
+    "KEY_3": 3,
+    "KEY_4": 4,
+    "KEY_5": 5,
+    "KEY_6": 6,
+    "KEY_7": 7,
+    "KEY_8": 8,
+    "KEY_9": 9,
+    "KEY_A": 10,
+    "KEY_APOSTROPHE": 55,
+    "KEY_APP": 86,
+    "KEY_B": 11,
+    "KEY_BACKQUOTE": 56,
+    "KEY_BACKSLASH": 60,
+    "KEY_BACKSPACE": 65,
+    "KEY_BREAK": 77,
+    "KEY_C": 12,
+    "KEY_CAPSLOCK": 67,
+    "KEY_CAPSLOCKTOGGLE": 103,
+    "KEY_COMMA": 57,
+    "KEY_D": 13,
+    "KEY_DELETE": 72,
+    "KEY_DOWN": 89,
+    "KEY_E": 14,
+    "KEY_END": 74,
+    "KEY_ENTER": 63,
+    "KEY_EQUAL": 62,
+    "KEY_ESCAPE": 69,
+    "KEY_F": 15,
+    "KEY_F1": 91,
+    "KEY_F10": 100,
+    "KEY_F11": 101,
+    "KEY_F12": 102,
+    "KEY_F2": 92,
+    "KEY_F3": 93,
+    "KEY_F4": 94,
+    "KEY_F5": 95,
+    "KEY_F6": 96,
+    "KEY_F7": 97,
+    "KEY_F8": 98,
+    "KEY_F9": 99,
+    "KEY_G": 16,
+    "KEY_H": 17,
+    "KEY_HOME": 73,
+    "KEY_I": 18,
+    "KEY_INSERT": 71,
+    "KEY_J": 19,
+    "KEY_K": 20,
+    "KEY_L": 21,
+    "KEY_LALT": 80,
+    "KEY_LBRACKET": 52,
+    "KEY_LCONTROL": 82,
+    "KEY_LEFT": 88,
+    "KEY_LSHIFT": 78,
+    "KEY_LWIN": 84,
+    "KEY_M": 22,
+    "KEY_MINUS": 61,
+    "KEY_N": 23,
+    "KEY_NUMLOCK": 68,
+    "KEY_NUMLOCKTOGGLE": 104,
+    "KEY_O": 24,
+    "KEY_P": 25,
+    "KEY_PAD_0": 36,
+    "KEY_PAD_1": 37,
+    "KEY_PAD_2": 38,
+    "KEY_PAD_3": 39,
+    "KEY_PAD_4": 40,
+    "KEY_PAD_5": 41,
+    "KEY_PAD_6": 42,
+    "KEY_PAD_7": 43,
+    "KEY_PAD_8": 44,
+    "KEY_PAD_9": 45,
+    "KEY_PAD_DECIMAL": 51,
+    "KEY_PAD_DIVIDE": 46,
+    "KEY_PAD_ENTER": 50,
+    "KEY_PAD_MINUS": 48,
+    "KEY_PAD_MULTIPLY": 47,
+    "KEY_PAD_PLUS": 49,
+    "KEY_PAGEDOWN": 76,
+    "KEY_PAGEUP": 75,
+    "KEY_PERIOD": 58,
+    "KEY_Q": 26,
+    "KEY_R": 27,
+    "KEY_RALT": 81,
+    "KEY_RBRACKET": 53,
+    "KEY_RCONTROL": 83,
+    "KEY_RIGHT": 90,
+    "KEY_RSHIFT": 79,
+    "KEY_RWIN": 85,
+    "KEY_S": 28,
+    "KEY_SCROLLLOCK": 70,
+    "KEY_SCROLLLOCKTOGGLE": 105,
+    "KEY_SEMICOLON": 54,
+    "KEY_SLASH": 59,
+    "KEY_SPACE": 64,
+    "KEY_T": 29,
+    "KEY_TAB": 66,
+    "KEY_U": 30,
+    "KEY_UP": 87,
+    "KEY_V": 31,
+    "KEY_W": 32,
+    "KEY_X": 33,
+    "KEY_Y": 34,
+    "KEY_Z": 35,
+    "LIFELINE_SKU": 24,
+    "LIFELINE_SKU_PACK": 26,
+    "LIFE_ALIVE": 0,
+    "LIFE_DEAD": 2,
+    "LIFE_DISCARDBODY": 3,
+    "LIFE_DYING": 1,
+    "LIFE_INVALID": 4,
+    "LISTEN_SERVER": 1,
+    "MATCHBANREASON_ABANDONED": 2,
+    "MATCHBANREASON_AFK": 1,
+    "MATCHBANREASON_NONE": 0,
+    "MATCHBANREASON_OTHER": 3,
+    "MATCHVISIBILITY_COUNT": 3,
+    "MATCHVISIBILITY_LOCKED": 1,
+    "MATCHVISIBILITY_PRIVATE": 2,
+    "MELTDOWN_PACK_BUNDLE": 30,
+    "MELTDOWN_PACK_CRYPTO": 28,
+    "MOUSE_4": 109,
+    "MOUSE_5": 110,
+    "MOUSE_LEFT": 106,
+    "MOUSE_MIDDLE": 108,
+    "MOUSE_RIGHT": 107,
+    "MOUSE_WHEEL_DOWN": 112,
+    "MOUSE_WHEEL_UP": 111,
+    "MP": false,
+    "MP_CAMPAIGNCOOP": false,
+    "MP_PVEMODE": false,
+    "OBS_MODE_CHASE": 6,
+    "OBS_MODE_DEATHCAM": 1,
+    "OBS_MODE_IN_EYE": 5,
+    "OBS_MODE_IN_EYE_SIMPLE": 4,
+    "OBS_MODE_MENU": 8,
+    "OBS_MODE_NONE": 0,
+    "OBS_MODE_ROAMING": 7,
+    "OBS_MODE_STATIC": 2,
+    "OBS_MODE_STATIC_LOCKED": 3,
+    "PC_PROG": true,
+    "PGS_ASSAULT_SCORE": 8,
+    "PGS_ASSISTS": 6,
+    "PGS_CONNECTED": 13,
+    "PGS_DEATHS": 2,
+    "PGS_DEFENSE_SCORE": 9,
+    "PGS_DETONATION_SCORE": 11,
+    "PGS_DISTANCE_SCORE": 10,
+    "PGS_ELIMINATED": 0,
+    "PGS_KILLS": 1,
+    "PGS_NPC_KILLS": 5,
+    "PGS_PILOT_KILLS": 3,
+    "PGS_PING": 12,
+    "PGS_SCORE": 7,
+    "PGS_TITAN_KILLS": 4,
+    "PI": 3.1415927410125732,
+    "PLAYERPOSE_CROUCHING": 1,
+    "PLAYERPOSE_DEAD": 2,
+    "PLAYERPOSE_OBSERVING": 3,
+    "PLAYERPOSE_STANDING": 0,
+    "PLAYER_LOCAL_GRAVITY": false,
+    "PREMIUM_CURRENCY_10": 0,
+    "PREMIUM_CURRENCY_100": 4,
+    "PREMIUM_CURRENCY_20": 1,
+    "PREMIUM_CURRENCY_40": 2,
+    "PREMIUM_CURRENCY_60": 3,
+    "PROGRESS_EAST": 0,
+    "PROGRESS_NORTH": 2,
+    "PROGRESS_SOURCE_BOOST_METER_FRACTION": 12,
+    "PROGRESS_SOURCE_ENEMY_TEAM_SCORE": 5,
+    "PROGRESS_SOURCE_ENTITY_HEALTH": 1,
+    "PROGRESS_SOURCE_FRIENDLY_TEAM_SCORE": 4,
+    "PROGRESS_SOURCE_GLIDE_METER_FRACTION": 13,
+    "PROGRESS_SOURCE_PLAYER_GRAPPLE_POWER": 3,
+    "PROGRESS_SOURCE_PLAYER_SUIT_POWER": 2,
+    "PROGRESS_SOURCE_SCRIPTED": 0,
+    "PROGRESS_SOURCE_SHIELD_FRACTION": 14,
+    "PROGRESS_SOURCE_TOP_COMPETITOR_SCORE": 6,
+    "PROGRESS_SOURCE_WEAPON_CHARGE_FRACTION": 7,
+    "PROGRESS_SOURCE_WEAPON_CLIP_AMMO_FRACTION": 9,
+    "PROGRESS_SOURCE_WEAPON_CLIP_AMMO_FRACTION_WITH_REGEN": 10,
+    "PROGRESS_SOURCE_WEAPON_READY_TO_FIRE_FRACTION": 8,
+    "PROGRESS_SOURCE_WEAPON_REMAINING_AMMO_FRACTION": 11,
+    "PROGRESS_SOUTH": 3,
+    "PROGRESS_TEXTURE_BG": 1,
+    "PROGRESS_TEXTURE_CHANGE": 3,
+    "PROGRESS_TEXTURE_FG": 0,
+    "PROGRESS_TEXTURE_SEGMENT_BG": 2,
+    "PROGRESS_WEST": 1,
+    "PS4_NETWORK_STATUS_AGE_RESTRICTION": 4,
+    "PS4_NETWORK_STATUS_IN_ERROR": 3,
+    "PS4_NETWORK_STATUS_NOT_LOGGED_IN": 2,
+    "PS4_NETWORK_STATUS_OK": 1,
+    "PS4_NETWORK_STATUS_UNKNOWN": 0,
+    "PS4_PROG": false,
+    "PSPLUS_PACK": 8,
+    "PSPLUS_PACK_02": 20,
+    "PSPLUS_PACK_03": 21,
+    "PSPLUS_PACK_04": 22,
+    "PTF_ADDS_MODS": 1,
+    "PTF_NONE": 0,
+    "PTF_NO_DMG_ON_PASS_THROUGH": 2,
+    "RAND_MAX": 32767,
+    "RETAIL_CURRENCY_10": 15,
+    "RETAIL_CURRENCY_100": 19,
+    "RETAIL_CURRENCY_20": 16,
+    "RETAIL_CURRENCY_40": 17,
+    "RETAIL_CURRENCY_60": 18,
+    "RETAIL_CURRENCY_600": 29,
+    "RODEO": false,
+    "SEGMENT_CLIP": 2,
+    "SEGMENT_HIDE": 3,
+    "SEGMENT_SLIDE": 1,
+    "SEGMENT_STRETCH": 0,
+    "SERVER": false,
+    "SF_ABSORB_BULLETS": 1,
+    "SF_ABSORB_CYLINDER": 8,
+    "SF_BLOCK_NPC_WEAPON_LOF": 4,
+    "SF_BLOCK_OWNER_WEAPON": 2,
+    "SF_CENTERED_CYLINDER": 16,
+    "SF_INFOTARGET_ALWAYS_TRANSMIT_TO_CLIENT": 2,
+    "SF_INFOTARGET_TRANSMIT_TO_CLIENT": 1,
+    "SF_WEAPON_DELETE_AFTER_TIMEOUT": 16,
+    "SF_WEAPON_DISCARDED": 8,
+    "SF_WEAPON_INIT_PHYSICS": 4,
+    "SF_WEAPON_NO_PLAYER_PICKUP": 2,
+    "SF_WEAPON_START_CONSTRAINED": 1,
+    "SNDC_DEATH_BOX": 4,
+    "SNDC_GLOBAL": 0,
+    "SNDC_PLAYER_EXCLUSIVE": 2,
+    "SNDC_PLAYER_GLOBAL": 1,
+    "SNDC_TITAN_SOUL": 3,
+    "SNVT_BIG_INT": 3,
+    "SNVT_BOOL": 0,
+    "SNVT_ENTITY": 7,
+    "SNVT_FLOAT_RANGE": 4,
+    "SNVT_FLOAT_RANGE_OVER_TIME": 5,
+    "SNVT_INT": 1,
+    "SNVT_TIME": 6,
+    "SNVT_UNSIGNED_INT": 2,
+    "SP": false,
+    "SPF_BLOCKS_AI_NAVIGATION": 2,
+    "SPF_CUSTOM_SCRIPT_1": 16,
+    "SPF_CUSTOM_SCRIPT_2": 32,
+    "SPF_CUSTOM_SCRIPT_3": 64,
+    "SPF_CUSTOM_SCRIPT_4": 128,
+    "STARTER_PACK": 6,
+    "STARTER_PACK_BUNDLE": 12,
+    "STARTER_PACK_CONSUMABLE": 14,
+    "STARTER_PACK_DURABLE": 13,
+    "STICK1_DOWN": 129,
+    "STICK1_LEFT": 128,
+    "STICK1_RIGHT": 127,
+    "STICK1_UP": 130,
+    "STICK2_DOWN": 137,
+    "STICK2_LEFT": 136,
+    "STICK2_RIGHT": 135,
+    "STICK2_UP": 138,
+    "TEAM_ANY": -1,
+    "TEAM_IMC": 2,
+    "TEAM_INVALID": -1,
+    "TEAM_MILITIA": 3,
+    "TEAM_MULTITEAM_FIRST": 2,
+    "TEAM_MULTITEAM_LAST": 127,
+    "TEAM_NPC_FRIENDLY_TO_PLAYERS": 101,
+    "TEAM_NPC_HOSTILE_TO_ALL": 102,
+    "TEAM_SPECTATOR": 1,
+    "TEAM_UNASSIGNED": 0,
+    "TRACE_COLLISION_GROUP_BLOCK_WEAPONS": 19,
+    "TRACE_COLLISION_GROUP_BLOCK_WEAPONS_AND_PHYSICS": 20,
+    "TRACE_COLLISION_GROUP_BREAKABLE_GLASS": 7,
+    "TRACE_COLLISION_GROUP_DEBRIS": 1,
+    "TRACE_COLLISION_GROUP_DEBRIS_TRIGGER": 2,
+    "TRACE_COLLISION_GROUP_NONE": 0,
+    "TRACE_COLLISION_GROUP_NPC": 9,
+    "TRACE_COLLISION_GROUP_PLAYER": 6,
+    "TRACE_COLLISION_GROUP_PROJECTILE": 15,
+    "TRACE_COLLISION_GROUP_WEAPON": 13,
+    "TRACE_CONTENTS_OPERATOR_FLOOR": 262144,
+    "TRACE_MASK_BLOCKLOS": 540801,
+    "TRACE_MASK_BLOCKLOS_AND_NPCS": 34095233,
+    "TRACE_MASK_GRENADE": 1178615819,
+    "TRACE_MASK_NPCFLUID": 33701891,
+    "TRACE_MASK_NPCSOLID": 33701899,
+    "TRACE_MASK_NPCSOLID_BRUSHONLY": 147467,
+    "TRACE_MASK_NPCWORLDSTATIC": 131083,
+    "TRACE_MASK_OPAQUE": 16513,
+    "TRACE_MASK_OPAQUE_AND_NPCS": 33570945,
+    "TRACE_MASK_PLAYERSOLID": 33636363,
+    "TRACE_MASK_PLAYERSOLID_BRUSHONLY": 81931,
+    "TRACE_MASK_SHOT": 1178615859,
+    "TRACE_MASK_SHOT_BRUSHONLY": 71319603,
+    "TRACE_MASK_SHOT_HULL": 104873995,
+    "TRACE_MASK_SOLID": 33571339,
+    "TRACE_MASK_SOLID_BRUSHONLY": 16907,
+    "TRACE_MASK_TITANSOLID": 35667979,
+    "TRACE_MASK_VISIBLE": 24705,
+    "TRACE_MASK_VISIBLE_AND_NPCS": 33579137,
+    "TRACE_MASK_WATER": 48,
+    "TT_JUMP_PAD": 1,
+    "TT_TESLA_TRAP": 2,
+    "TWITCH_PACK": 7,
+    "UI": true,
+    "UIE_CHANGE": 3,
+    "UIE_CLICK": 2,
+    "UIE_CLICKRIGHT": 4,
+    "UIE_DOUBLECLICK": 5,
+    "UIE_GET_FOCUS": 0,
+    "UIE_LOSE_FOCUS": 1,
+    "UIE_MIDDLECLICK": 6,
+    "USABLE_PRIORITY_HIGH": 4,
+    "USABLE_PRIORITY_LOW": 1,
+    "USABLE_PRIORITY_MEDIUM": 2,
+    "USE_INPUT_ALT": 4,
+    "USE_INPUT_DEFAULT": 1,
+    "USE_INPUT_LONG": 2,
+    "VIS_CONE_ENTS_APPOX_CLOSEST_HITBOX": 8,
+    "VIS_CONE_ENTS_CHECK_SOLID_BODY_HIT": 4,
+    "VIS_CONE_ENTS_IGNORE_VORTEX": 2,
+    "VIS_CONE_ENTS_TEST_HITBOXES": 1,
+    "VIS_CONE_RETURN_HIT_VORTEX": 16,
+    "WEBBROWSER_FLAG_MUTEGAME": 1,
+    "WEBBROWSER_FLAG_NONE": 0,
+    "WPF_DEPLOYABLE": 4,
+    "WPF_DYNAMIC_UPDATE": 8,
+    "WPF_IN_RANGE": 32,
+    "WPF_IS_VISIBLE": 16,
+    "WPF_NONE": 0,
+    "WPF_VISBILITY_LOS": 1,
+    "WPF_VISIBILITY_SONAR": 2,
+    "a_col": 142,
+    "absolution_col": 131,
+    "alternator_col": 270,
+    "amethyst_col": 138,
+    "arachnophobia_col": 113,
+    "arctic_col": 99,
+    "b_col": 143,
+    "backdraft_col": 115,
+    "bananas_2_col": 145,
+    "bananas_col": 133,
+    "baroque_col": 241,
+    "blacklight_classic_col": 86,
+    "bloodline_col": 67,
+    "blossom_col": 183,
+    "brain_candy_col": 84,
+    "c_col": 144,
+    "calm_seas_col": 93,
+    "camo_common_01_col": 0,
+    "camo_common_02_col": 1,
+    "camo_common_03_col": 2,
+    "camo_common_04_col": 3,
+    "camo_common_05_col": 4,
+    "camo_common_06_col": 5,
+    "camo_common_07_col": 6,
+    "camo_common_08_col": 7,
+    "camo_common_09_col": 8,
+    "camo_common_10_col": 9,
+    "camo_common_11_col": 10,
+    "camo_common_12_col": 11,
+    "camo_common_13_col": 12,
+    "camo_common_14_col": 13,
+    "camo_common_15_col": 14,
+    "camo_rare_01_col": 45,
+    "camo_rare_02_col": 46,
+    "camo_rare_03_col": 47,
+    "camo_rare_04_col": 48,
+    "camo_rare_05_col": 49,
+    "camo_rare_06_col": 50,
+    "camo_rare_07_col": 51,
+    "camo_rare_08_col": 52,
+    "camo_rare_09_col": 53,
+    "camo_rare_10_col": 54,
+    "camo_rare_11_col": 55,
+    "camo_rare_12_col": 56,
+    "camo_rare_13_col": 57,
+    "camo_rare_14_col": 58,
+    "camo_rare_15_col": 59,
+    "cardinal_col": 139,
+    "caustic_col": 208,
+    "chargerifle_col": 271,
+    "checkered_past_col": 64,
+    "cheetah_col": 146,
+    "circuit_breaker_col": 89,
+    "clearwater_col": 103,
+    "coastal_waters_col": 87,
+    "collider_col": 130,
+    "convergence_col": 136,
+    "crash_test_col": 96,
+    "dark_web_col": 132,
+    "death_adder_col": 125,
+    "desert_scorpion_2_col": 151,
+    "desert_scorpion_col": 83,
+    "devotion_col": 272,
+    "dire_wolf_col": 119,
+    "disruptor_col": 116,
+    "dmr_col": 273,
+    "dollarbills_col": 154,
+    "dot_product_col": 80,
+    "electric_synapse_col": 85,
+    "energy_col": 147,
+    "eva_col": 274,
+    "evergreen_col": 105,
+    "fire_support_col": 121,
+    "flamingo_col": 102,
+    "flatline_col": 275,
+    "flower_power_col": 135,
+    "founder_col": 118,
+    "fracture_col": 184,
+    "fresh_reign_col": 124,
+    "g7_col": 276,
+    "green_screen_col": 68,
+    "havoc_col": 277,
+    "head_trip_col": 90,
+    "hemlok_col": 278,
+    "hieroglyph_col": 79,
+    "high_frequency_col": 112,
+    "hydro_col": 109,
+    "hypnotic_col": 129,
+    "industrial_logo_col": 155,
+    "interdimensional_col": 76,
+    "kingslayer_col": 122,
+    "koi_pond_col": 185,
+    "kraber_col": 279,
+    "life_cycle_col": 72,
+    "limelight_col": 106,
+    "lstar_col": 280,
+    "lucky_charm_col": 66,
+    "mandarin_col": 100,
+    "mastiff_col": 281,
+    "midnight_col": 98,
+    "mint_condition_col": 82,
+    "molten_core_col": 74,
+    "mortal_coil_col": 92,
+    "mozambique_col": 282,
+    "orchid_col": 101,
+    "ornamental_nature_col": 77,
+    "p2020_col": 283,
+    "peacekeeper_col": 284,
+    "perfect_storm_col": 114,
+    "pinstripe_col": 148,
+    "prehistoric_col": 127,
+    "prowler_col": 285,
+    "psn_01_col": 140,
+    "psplus02_col": 157,
+    "psplus03_col": 180,
+    "psplus04_col": 182,
+    "psplus05_col": 210,
+    "psplus06_col": 238,
+    "psplus07_col": 266,
+    "psplus08_col": 295,
+    "psplus09_col": 297,
+    "purgatory_col": 75,
+    "r301_col": 286,
+    "r99_col": 287,
+    "rage_col": 110,
+    "re45_col": 288,
+    "royal_decree_col": 117,
+    "royal_wolf_col": 240,
+    "sahara_col": 111,
+    "scales_of_justice_col": 73,
+    "self_organized_col": 88,
+    "sentinel_col": 289,
+    "sherwoodforest_col": 149,
+    "sizzle_reel_col": 60,
+    "skyward_col": 108,
+    "snakeskin_col": 71,
+    "spitfire_col": 290,
+    "stained_glass_col": 123,
+    "sunsetter_col": 69,
+    "super_rad_2_col": 152,
+    "super_rad_col": 134,
+    "sweet_16_col": 95,
+    "tartan_fleece_col": 97,
+    "tbd01_col": 267,
+    "tbd02_col": 268,
+    "tbd03_col": 269,
+    "thunderclouds_col": 153,
+    "tie_dye_col": 81,
+    "tight_rope_col": 62,
+    "timberland_col": 65,
+    "tripletake_col": 291,
+    "tropic_streak_col": 63,
+    "unholy_alliance_col": 128,
+    "unicornucopia_col": 91,
+    "urban_legend_col": 137,
+    "varsity_col": 120,
+    "veinweb_col": 211,
+    "vicious_cycle_col": 126,
+    "vino_col": 104,
+    "volcanic_col": 78,
+    "volt_col": 293,
+    "voodoo_col": 212,
+    "warlord_col": 70,
+    "weapon_psn_col": 141,
+    "white_rose_col": 239,
+    "wingman_col": 292,
+    "wishbone_col": 94,
+    "woodland_warfare_col": 61,
+    "yellowblock_col": 213,
+    "yellowjacket_col": 107,
+    "zebra_col": 150
+  },
+  "enums": {}
+}
