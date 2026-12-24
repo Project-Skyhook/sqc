@@ -453,9 +453,8 @@ namespace sqc
         if ((exp.base == "float" || expIsInt) && (act.base == "float" || actIsInt))
             return AssignCheck::Ok;
 
-        // Untyped struct initializer literal `{ field = val, ... }` assigned to a known struct
-        if (act.base == "table" && (act.keyType.empty() || act.keyType == "var") &&
-            (act.valType.empty() || act.valType == "var") && FindStruct(unit, exp.base) != nullptr)
+        // Struct initializer literal `{ field = val, ... }` assigned to a known struct
+        if (act.base == "table" && FindStruct(unit, exp.base) != nullptr)
             return AssignCheck::Ok;
 
         // Entity & native class hierarchy
@@ -481,6 +480,13 @@ namespace sqc
         // Generic containers: table<K, V>
         if (exp.base == "table" && act.base == "table")
         {
+            // Bare untyped `table` (e.g. a heterogeneous `{ a = 1, b = false }` literal)
+            // cannot be assigned to a typed `table<K, V>` in Respawn Squirrel.
+            bool expTyped = !exp.keyType.empty() || !exp.valType.empty();
+            bool actBare  = act.keyType.empty() && act.valType.empty();
+            if (expTyped && actBare)
+                return AssignCheck::TypeMismatch;
+
             if (!exp.keyType.empty() && exp.keyType != "var" && !act.keyType.empty() && act.keyType != "var")
             {
                 auto kc = CheckAssignable(unit, TypeRef::Parse(exp.keyType), TypeRef::Parse(act.keyType));
@@ -1189,7 +1195,9 @@ namespace sqc
         auto emitTypeCheck = [&](const Token& tok, const TypeRef& expected, const TypeRef& actual,
                                  const char* mismatchCode, const std::string& context)
         {
-            if (unit.isUntyped) return;
+            // Note: even in `untyped` files, Respawn Squirrel enforces type checks whenever
+            // the target has an explicit type annotation (untyped variables/params have type `var`,
+            // which CheckAssignable already accepts).
             AssignCheck chk = CheckAssignable(unit, expected, actual);
             if (chk == AssignCheck::Ok) return;
             if (chk == AssignCheck::VoidValue)
@@ -1649,7 +1657,7 @@ namespace sqc
                         if (cur.Check(TokKind::Identifier))
                         {
                             Token capTok = cur.Advance();
-                            if (!lookupLocal(capTok.text) && !HasGlobalOrNativeSymbol(unit, capTok.text) && !unit.isUntyped)
+                            if (!lookupLocal(capTok.text) && !HasGlobalOrNativeSymbol(unit, capTok.text))
                                 emitDiag(Severity::Error, "SQ201", capTok, "Undefined captured variable '" + capTok.text + "'");
                         }
                         else break;
@@ -1852,6 +1860,8 @@ namespace sqc
             }
 
             // Table literal `{ k = v, ... }` or empty struct literal `{...}`
+            // Respawn Squirrel infers `table<K, V>` for homogeneous literals and empty `{}`,
+            // but collapses heterogeneous literals (mixed key or value types) to bare `table`.
             case TokKind::LBrace:
             {
                 cur.Advance();
@@ -1860,43 +1870,95 @@ namespace sqc
                     cur.Match(TokKind::RBrace);
                     return { TypeRef::Var() };
                 }
+                TypeRef commonKey = TypeRef::Var();
+                TypeRef commonVal = TypeRef::Var();
+                bool hasEntry = false;
+                bool mixedKey = false;
+                bool mixedVal = false;
+                auto mergeType = [&](TypeRef& common, bool& mixed, const TypeRef& incoming)
+                {
+                    if (mixed) return;
+                    if (!hasEntry)
+                    {
+                        common = incoming;
+                        return;
+                    }
+                    if (common.IsVar() || incoming.IsVar())
+                    {
+                        common = TypeRef::Var();
+                        return;
+                    }
+                    if (common.IsNull() && !incoming.IsNull())
+                    {
+                        common = incoming;
+                        common.isOrnull = true;
+                    }
+                    else if (incoming.IsNull())
+                    {
+                        common.isOrnull = true;
+                    }
+                    else if (CheckAssignable(unit, common, incoming) == AssignCheck::Ok)
+                    {
+                        // keep common
+                    }
+                    else if (CheckAssignable(unit, incoming, common) == AssignCheck::Ok)
+                    {
+                        common = incoming;
+                    }
+                    else
+                    {
+                        mixed = true;
+                    }
+                };
                 while (!cur.AtEnd() && !cur.Check(TokKind::RBrace))
                 {
                     if (cur.Match(TokKind::Comma) || cur.Match(TokKind::Semicolon) || cur.Match(TokKind::Ellipsis)) continue;
                     size_t before = cur.pos;
+                    TypeRef kType = TypeRef::Simple("string");
+                    TypeRef vType = TypeRef::Var();
                     if (cur.Check(TokKind::LBracket))
                     {
                         cur.Advance();
-                        parseExpr(0, false);
+                        kType = parseExpr(0, false).type;
                         cur.Match(TokKind::RBracket);
                         if (cur.Match(TokKind::Assign) || cur.Match(TokKind::Colon))
-                            parseExpr(0, false);
+                            vType = parseExpr(0, false).type;
                     }
                     else if (cur.Check(TokKind::KwFunction))
                     {
                         cur.Advance();
                         if (cur.Check(TokKind::Identifier)) cur.Advance();
-                        parseAnonFunction(TypeRef::Var());
+                        vType = parseAnonFunction(TypeRef::Var()).type;
                     }
                     else if ((cur.Check(TokKind::Identifier) || cur.Check(TokKind::StringLit)) &&
                              (cur.Peek(1).kind == TokKind::Assign || cur.Peek(1).kind == TokKind::Colon))
                     {
                         cur.Advance();
                         cur.Advance();
-                        parseExpr(0, false);
+                        vType = parseExpr(0, false).type;
                     }
                     else
                     {
-                        parseExpr(0, false);
+                        vType = parseExpr(0, false).type;
                         if (cur.Match(TokKind::Assign) || cur.Match(TokKind::Colon))
-                            parseExpr(0, false);
+                        {
+                            kType = vType;
+                            vType = parseExpr(0, false).type;
+                        }
                     }
+                    mergeType(commonKey, mixedKey, kType);
+                    mergeType(commonVal, mixedVal, vType);
+                    hasEntry = true;
                     cur.Match(TokKind::Comma);
                     if (cur.pos == before) break;
                 }
                 if (!cur.Match(TokKind::RBrace))
                     emitDiag(Severity::Error, "SQ113", cur.Peek(), "Expected '}' to close table literal");
-                return { TypeRef::TableOf("var", "var") };
+                if (!hasEntry)
+                    return { TypeRef::TableOf("var", "var") };
+                if (mixedKey || mixedVal || commonKey.IsNull() || commonVal.IsNull())
+                    return { TypeRef::Simple("table") };
+                return { TypeRef::TableOf(commonKey.ToString(), commonVal.ToString()) };
             }
 
             // Identifier — OR typed anonymous function `<Type> function(...) { ... }`
@@ -1927,7 +1989,7 @@ namespace sqc
                 bool isLocal = (lookupLocal(id.text) != nullptr);
                 bool isKnown = isLocal || HasGlobalOrNativeSymbol(unit, id.text);
 
-                if (!isKnown && !unit.isUntyped)
+                if (!isKnown)
                 {
                     if (!cur.Check(TokKind::NewSlot))
                     {
