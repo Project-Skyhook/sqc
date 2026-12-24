@@ -148,7 +148,7 @@
     },
     "ConnectToHiddenServer": {
       "return": "void",
-      "params": "string token"
+      "params": "string targetId"
     },
     "ConnectToListedServer": {
       "return": "void",
@@ -157,6 +157,10 @@
     "ConnectToServer": {
       "return": "void",
       "params": "string address, string key"
+    },
+    "ConnectToSteamID": {
+      "return": "void",
+      "params": "string steamId"
     },
     "Console_HasPermissionToPlayMultiplayer": {
       "return": "bool",
@@ -834,6 +838,10 @@
       "return": "int",
       "params": "var arg0, int arg1"
     },
+    "GetHostedLobbyID": {
+      "return": "string",
+      "params": ""
+    },
     "GetIntroViewedVersion": {
       "return": "int",
       "params": ""
@@ -880,6 +888,10 @@
     },
     "GetLocalClientPlayer": {
       "return": "entity",
+      "params": ""
+    },
+    "GetLocalSteamID": {
+      "return": "string",
       "params": ""
     },
     "GetMMDF": {
@@ -1138,6 +1150,10 @@
       "return": "string",
       "params": ""
     },
+    "GetServerListID": {
+      "return": "string",
+      "params": "int index"
+    },
     "GetServerMap": {
       "return": "string",
       "params": "int index"
@@ -1151,6 +1167,14 @@
       "params": "int index"
     },
     "GetServerPlaylist": {
+      "return": "string",
+      "params": "int index"
+    },
+    "GetServerSteamID": {
+      "return": "string",
+      "params": "int index"
+    },
+    "GetServerTransport": {
       "return": "string",
       "params": "int index"
     },
@@ -2343,6 +2367,10 @@
       "return": "bool",
       "params": ""
     },
+    "IsSteamReady": {
+      "return": "bool",
+      "params": ""
+    },
     "IsTestMap": {
       "return": "bool",
       "params": ""
@@ -2470,6 +2498,10 @@
     "OpenMenu": {
       "return": "void",
       "params": "var arg0"
+    },
+    "OpenSteamLobbyInviteDialog": {
+      "return": "bool",
+      "params": ""
     },
     "Origin_IsEnabled": {
       "return": "bool",
